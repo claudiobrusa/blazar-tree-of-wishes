@@ -8,6 +8,8 @@ React, TypeScript, Vite e Three.js con una scena WebGL 2 originale. Fotocamere, 
 
 Node 24. Eseguire `npm ci`, `npm test` e `npm run build`. Per l'anteprima locale usare `npm run dev`. L'applicazione è in modalità demo quando le variabili Supabase sono entrambe assenti. A campagna configurata è comunque possibile provare la demo con `?demo=1`. Nessuna azione della demo raggiunge il database.
 
+I test browser si eseguono con `npx playwright install chromium` e `npm run test:browser`. Coprono viewport Android, controlli touch, alternativa senza WebGL, tastiera, invito, moderazione tra due browser e download CSV con un PostgreSQL di collaudo.
+
 Il font Roboto viene distribuito localmente con licenza SIL OFL. Il marchio Blazar deriva dal [logo aziendale del sito ufficiale](https://blazargroup.com/it/wp-content/uploads/2026/04/Logo2026_SfondoTrasparente_Antracite-1.svg), esportato in bianco alla risoluzione necessaria sullo sfondo scuro. Il logo rimane un marchio Blazar. Three.js è distribuito con attribuzione e licenza MIT. Le licenze sono in `public/assets/`.
 
 ## Avvio della campagna
@@ -37,7 +39,7 @@ Il font Roboto viene distribuito localmente con licenza SIL OFL. Il marchio Blaz
 | [gracetyy](https://github.com/gracetyy/christmas-tree) | MIT | Albero 3D, import fotografico e controlli gestuali. Funzioni e asset orientati all’esperienza fotografica. |
 | [cconsta1](https://github.com/cconsta1/christmas-scene) | MIT | Scena invernale artistica, shader e bloom. Buon riferimento visivo. Le componenti di campagna non sono presenti. |
 
-La scena Blazar usa Three.js direttamente, con particelle in buffer, geometrie leggere, qualità adattiva, un limite alle palline attive, riduzione delle animazioni e un poster alternativo. La valutazione delle alternative è una revisione dei repository e dei lockfile disponibili. Le prestazioni degli altri progetti su telefoni fisici non sono state misurate.
+La scena Blazar usa Three.js direttamente, con particelle in buffer, geometrie leggere, qualità adattiva, un limite alle palline attive, riduzione delle animazioni e un poster alternativo. La valutazione delle alternative è una revisione dei repository e dei lockfile disponibili. Al controllo npm dell’11 dicembre 2026, i lockfile di SUertee e gracetyy riportavano rispettivamente 2 e 4 segnalazioni di runtime, con una critica ciascuno. I lockfile disponibili di irem082004 e cconsta1 non riportavano segnalazioni di runtime. Per timotechnology, il controllo dei pacchetti npm non copre le librerie già incluse nel repository. L’audit npm di Blazar non ha riportato vulnerabilità di runtime note. Le prestazioni degli altri progetti su telefoni fisici non sono state misurate.
 
 ## Beneficiari e fonti
 
