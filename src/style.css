@@ -48,3 +48,7 @@ input:not([type=checkbox],[type=radio]),textarea,select{display:block;width:100%
 }
 @media(max-width:382px){.frame{width:calc(100% - 24px)}.hero-actions .button{padding-inline:7px}.wish-grid{grid-template-columns:minmax(0,1fr)}.form-grid{grid-template-columns:1fr}dialog{padding:15px}.impact>div{padding:8px}.amounts{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.admin-login{max-width:430px}.admin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.admin-actions .button{margin:0}.admin-notice{color:#abedda}.admin-space{margin-top:13px}.admin form>.button{justify-self:start}.admin-metrics{display:flex;flex-wrap:wrap;gap:15px 28px;padding:4px 0 15px;color:var(--muted)}.admin-metrics strong{display:block;color:var(--gold);font-size:1.55rem}.admin input[readonly]{color:var(--muted)}
+.amounts+.amounts{margin-top:11px}.impact:has(>.impact-charity:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.own-link{min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+.impact:has(>.impact-stat:only-child){grid-template-columns:1fr}

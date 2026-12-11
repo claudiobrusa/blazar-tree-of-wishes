@@ -5,18 +5,19 @@ export const colors = {
 export type Color = keyof typeof colors;
 export type Charity = {
   id: string; name: string; currency: 'CHF' | 'EUR'; amount: number;
-  url?: string; logo?: string; description?: string;
+  url?: string; logo?: string; description?: string; enabled?: boolean;
 };
 export type Wish = {
   id: string; name: string; company?: string; message: string; charity: string; color: Color;
+  amount?: number; currency?: Charity['currency'];
   status?: 'pending' | 'approved' | 'rejected' | 'removed';
 };
 export type Totals = {charity: string; currency: Charity['currency']; pledged: number; paid: number};
-export type Campaign = {charities: Charity[]; totals: Totals[]; count: number; wishes: Wish[]; open: boolean};
-export type Submission = Omit<Wish, 'id' | 'status'> & { consent: boolean; website: string };
+export type Campaign = {charities: Charity[]; totals: Totals[]; count: number; wishes: Wish[]; open: boolean; privacyContact?: string; retentionDays?: number};
+export type Submission = Omit<Wish, 'id' | 'status' | 'amount' | 'currency'> & { consent: boolean; website: string };
 
 export const demoCharities: Charity[] = [
-  {id: 'medacta', name: 'Fondazione Medacta for Life', currency: 'CHF', amount: 500, url: 'https://www.medactaforlife.com/it/'},
+  {id: 'medacta', name: 'Fondazione Medacta for Life', currency: 'CHF', amount: 500, url: 'https://www.myschoolticino.ch/news-fondazione-medacta-for-life/un-dono-per-ogni-bambino-torna-liniziativa-di-natale-di-fondazione-medacta-for-life/', description:'Un dono per ogni bambino'},
   {id: 'italia', name: 'Beneficiario italiano · da confermare', currency: 'EUR', amount: 500}
 ];
 export const seedWishes: Wish[] = [

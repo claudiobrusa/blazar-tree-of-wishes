@@ -1,11 +1,12 @@
 {
   "name": "blazar-tree-of-wishes",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:browser": "node tests/browser.mjs"
   },
   "repository": {
     "type": "git",
@@ -17,14 +18,18 @@
   },
   "homepage": "https://github.com/claudiobrusa/blazar-tree-of-wishes#readme",
   "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "three": "0.187.0",
+    "playwright": "1.66.0",
     "typescript": "7.0.2",
     "vite": "8.4.2"
-  },
-  "private": true
+  }
 }

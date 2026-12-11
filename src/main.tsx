@@ -28,7 +28,12 @@ function Icon({name,size=21}:{name:string;size?:number}) {
 
 function Modal({title,close,children}:{title:string;close:()=>void;children:ReactNode}) {
   const el=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{const dialog=el.current; dialog?.showModal(); return ()=>dialog?.close();},[]);
+  useEffect(()=>{
+    const dialog=el.current;
+    dialog?.showModal();
+    dialog?.querySelector<HTMLInputElement>('input[name="name"]')?.focus({preventScroll:true});
+    return ()=>dialog?.close();
+  },[]);
   return <dialog ref={el} aria-labelledby="modal-heading" onCancel={e=>{ e.preventDefault(); close(); }}>
     <div className="dialog-head"><h2 id="modal-heading">{title}</h2><button className="plain control" type="button" aria-label={document.documentElement.lang==='en'?'Close':'Chiudi'} onClick={close}><Icon name="close"/></button></div>
     {children}
@@ -126,7 +131,7 @@ function WishForm({language,charities,submit,close}:{language:Language;charities
       <label>{t.charity}<select name="charity" required defaultValue=""><option value="" disabled>{t.choose}</option>
         {charities.map(c=><option key={c.id} value={c.id}>{language==='en'&&c.id==='italia'?'Italian beneficiary · to be confirmed':c.name} · {money(c.amount,c.currency,language)}</option>)}
       </select></label>
-      <label className="trap" aria-hidden="true">Website<input autoComplete="off" tabIndex={-1} name="website"/></label>
+      <label className="trap" aria-hidden="true">Website<input autoComplete="off" tabIndex={-1} name="website" aria-hidden="true"/></label>
       <label className="check"><input type="checkbox" name="consent" required/><span>{t.consent}</span></label>
       {!demo && <a className="inline-link" href={base+'privacy.html'} target="_blank" rel="noreferrer">{t.info}</a>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -144,6 +149,7 @@ function App(){
   const [panel,setPanel]=useState<'form'|'wish'|'thanks'|'privacy'|'notice'>();
   const [notice,setNotice]=useState<'closed'|'invalid'|'offline'>('invalid');
   const [eligible,setEligible]=useState(false);
+  const [inviteError,setInviteError]=useState(false);
   const [unavailable,setUnavailable]=useState(false);
   const [shown,setShown]=useState(12);
   const [pageReady,setPageReady]=useState(demo);
@@ -157,11 +163,23 @@ function App(){
       catch{if(!cancelled)setUnavailable(true);}
       finally{if(!cancelled)setPageReady(true);}
     };
-    refresh();
-    const timer=setInterval(()=>{if(document.visibilityState==='visible')void refresh();},45000);
-    if(token) getOwnWish().then(({valid,wish})=>{
-      if(!cancelled){setEligible(valid);if(wish){setReceived(wish);if(wish.status==='pending'||wish.status==='approved')setActive(wish);}}
-    }).catch(()=>{if(!cancelled)setUnavailable(true);});
+    const refreshOwn=async()=>{
+      if(!token) return;
+      try{
+        const {valid,wish}=await getOwnWish();
+        if(cancelled)return;
+        setEligible(valid);setInviteError(false);
+        if(wish) {
+          setReceived(previous=>previous?.status===wish.status ? previous : wish);
+          setActive(previous=>previous?.id===wish.id && previous.status!==wish.status
+            ? wish.status==='removed'||wish.status==='rejected' ? undefined : wish : previous);
+        }
+      }catch{if(!cancelled)setInviteError(true);}
+    };
+    void refresh();void refreshOwn();
+    const timer=setInterval(()=>{
+      if(document.visibilityState==='visible'){void refresh();void refreshOwn();}
+    },45000);
     return()=>{cancelled=true;clearInterval(timer);};
   },[]);
   useEffect(()=>{
@@ -180,8 +198,8 @@ function App(){
   }
   function begin(){
     if(received && !demo){setActive(received);setPanel('wish');return;}
-    if(demo || (eligible && campaign.open && !unavailable)){setPanel('form');return;}
-    setNotice(unavailable?'offline':!campaign.open?'closed':'invalid');setPanel('notice');
+    if(demo || (eligible && campaign.open && !unavailable && !inviteError)){setPanel('form');return;}
+    setNotice(unavailable||inviteError?'offline':!campaign.open?'closed':'invalid');setPanel('notice');
   }
   async function submit(input:Submission){
     let wish:Wish;
@@ -190,7 +208,14 @@ function App(){
       wish={...publicFields,id:crypto.randomUUID()};
       setCampaign(current=>summarizeDemo([...current.wishes,wish]));
     }else{
-      wish=await sendWish(input);
+      try{wish=await sendWish(input);}
+      catch(error){
+        if(error instanceof ApiError && error.code==='already_used'){
+          const {wish:stored}=await getOwnWish();
+          if(stored){setReceived(stored);setActive(stored);setPanel('wish');return;}
+        }
+        throw error;
+      }
     }
     setPanel(undefined);setReceived(wish);setActive(wish);setArrival(wish.id);goTree();
   }
@@ -220,6 +245,7 @@ function App(){
           <button type="button" className="button primary" disabled={!pageReady||Boolean(arrival)} onClick={begin}><Icon name="star"/>{received&&!demo?t.mine:t.add}</button>
           <a className="button secondary" href="#wishes" onClick={e=>{e.preventDefault();document.getElementById('wishes')?.scrollIntoView();}}>{t.goList}<Icon name="down" size={17}/></a>
           {demo && <p className="demo-caption">{t.demoNote}</p>}
+          {demo && received && !arrival && <button className="plain inline-link own-link" type="button" onClick={()=>select(received.id)}>{t.mine}</button>}
           {arrival && <p className="demo-caption" role="status">{t.preview}</p>}
         </div>
       </div>
@@ -228,13 +254,13 @@ function App(){
           <Icon name="star" size={22}/><div><strong>{pageReady&&!unavailable?number(campaign.count,language):'—'}</strong><span>{t.count}</span></div>
         </div>
         {campaign.charities.map(c=>{
-          const total=campaign.totals.find(item=>item.charity===c.id);
+          const totals=campaign.totals.filter(item=>item.charity===c.id);
           const displayName=language==='en'&&c.id==='italia'?'Italian beneficiary · to be confirmed':c.name;
           return <div className="impact-charity" key={c.id}>
             <div className="impact-name">{c.logo&&<img src={c.logo} alt=""/>}{c.url?<a href={c.url} target="_blank" rel="noreferrer">{displayName}</a>:displayName}</div>
             {c.description&&<p className="charity-description">{c.description}</p>}
-            <div className="amounts"><div><strong>{money(total?.pledged??0,c.currency,language)}</strong><span>{t.pledged}</span></div>
-              <div><strong>{money(total?.paid??0,c.currency,language)}</strong><span>{t.paid}</span></div></div>
+            {totals.map(total=><div key={total.currency} className="amounts"><div><strong>{money(total.pledged,total.currency,language)}</strong><span>{t.pledged}</span></div>
+              <div><strong>{money(total.paid,total.currency,language)}</strong><span>{t.paid}</span></div></div>)}
           </div>;
         })}
       </section>
@@ -251,7 +277,7 @@ function App(){
     <footer className="frame site-footer"><span>© 2026 Blazar Group</span>
       <button className="plain" type="button" onClick={()=>setPanel('privacy')}>{t.privacy}</button>
     </footer>
-    {panel==='form'&&<WishForm language={language} charities={campaign.charities} submit={submit} close={close}/>}
+    {panel==='form'&&<WishForm language={language} charities={campaign.charities.filter(c=>c.enabled!==false)} submit={submit} close={close}/>}
     {panel==='wish'&&active&&<Modal title={active.status==='removed'?t.removed:active.name} close={close}>
       {active.company&&<p className="muted">{active.company}</p>}
       {active.status==='pending'&&<p className="form-note">{t.pendingText}</p>}
@@ -263,14 +289,16 @@ function App(){
       <div className="thanks-orb" style={{'--orb':colors[received.color]} as CSSProperties}/>
       <h3>{demo?t.demoThanks:t.thanks}</h3>
       <p className="muted">{demo?t.demoNote:charity&&(language==='it'?
-        `Dopo l’approvazione, Blazar destinerà ${money(charity.amount,charity.currency,language)} a ${charity.name}.`:
-        `After approval, Blazar will pledge ${money(charity.amount,charity.currency,language)} to ${charity.name}.`)}</p>
+        `Dopo l’approvazione, Blazar destinerà ${money(received.amount??charity.amount,received.currency??charity.currency,language)} a ${charity.name}.`:
+        `After approval, Blazar will pledge ${money(received.amount??charity.amount,received.currency??charity.currency,language)} to ${charity.name}.`)}</p>
       {!demo&&<p className="form-note">{t.pendingText}</p>}
       <button className="button primary" type="button" onClick={()=>{close();goTree();}}><Icon name="star"/>{t.view}</button>
     </Modal>}
     {panel==='notice'&&<Modal title={t.formTitle} close={close}><p>{t[notice]}</p></Modal>}
     {panel==='privacy'&&<Modal title={t.info} close={close}>
       {demo?<p>{t.demoPrivacy}</p>:<p>{language==='it'?'Blazar usa i dati per moderare e pubblicare gli auguri e gestire l’iniziativa. Puoi usare uno pseudonimo.':'Blazar uses your data to moderate and publish wishes and administer the campaign. You may use an alias.'}</p>}
+      {!demo&&campaign.privacyContact&&<p>{language==='it'?'Contatto privacy':'Privacy contact'} <a className="inline-link" href={'mailto:'+campaign.privacyContact}>{campaign.privacyContact}</a></p>}
+      {!demo&&campaign.retentionDays&&<p>{language==='it'?`Conservazione dei contenuti: fino a ${campaign.retentionDays} giorni dopo la chiusura.`:`Content retention: up to ${campaign.retentionDays} days after closing.`}</p>}
       <a className="inline-link" href={base+'privacy.html'} target="_blank" rel="noreferrer">{t.info}</a>
     </Modal>}
   </div>;
