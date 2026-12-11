@@ -1,0 +1,56 @@
+export const copy = {
+  it: {
+    season:'Natale 2026', demo:'Modalità demo', nav:'Gli auguri', payoff:'Un augurio, una pallina, un dono.',
+    intro:'Questo Natale, il tuo augurio accende una luce sull’albero Blazar e diventa un dono per i bambini.',
+    promise:'A te chiediamo soltanto un pensiero. Al dono pensiamo noi.',
+    add:'Aggiungi il tuo augurio', mine:'Ritrova il tuo augurio', goList:'Esplora gli auguri',
+    drag:'Trascina per ruotare · Tocca una pallina', fallback:'Vista illustrata · Leggi gli auguri qui sotto',
+    left:'Ruota a sinistra', right:'Ruota a destra', pause:'Metti in pausa la rotazione', play:'Attiva la rotazione',
+    stats:'Il nostro contributo', count:'Auguri sull’albero', pledged:'Impegnati', paid:'Versati',
+    demoNote:'Gli auguri e gli importi della demo sono simulati. La prova non genera donazioni.',
+    demoPrivacy:'La prova resta in questa scheda del browser. Usa uno pseudonimo o dati di fantasia.',
+    wallTitle:'Gli auguri sull’albero', wallNote:'Ogni pallina custodisce un pensiero. Scegline una per leggerlo.',
+    wallEmpty:'Gli auguri approvati compariranno qui.', more:'Mostra altri auguri', close:'Chiudi',
+    formTitle:'Aggiungi il tuo augurio', formText:'Scegli una pallina, scrivi un pensiero e indica a chi destinare il contributo di Blazar.',
+    name:'Nome o pseudonimo', company:'Azienda (facoltativa)', message:'Il tuo augurio',
+    color:'Colore della pallina', charity:'Beneficiario', choose:'Scegli un beneficiario',
+    consent:'Acconsento alla pubblicazione del mio nome o pseudonimo, dell’azienda se indicata e del mio augurio.',
+    submit:'Accendi la tua pallina', saving:'Invio in corso…', error:'Verifica i campi e riprova.',
+    used:'Questo invito ha già un augurio associato.', invalid:'Per partecipare, riapri il tuo link di invito personale.',
+    offline:'Il servizio è temporaneamente irraggiungibile. Riprova tra poco.', closed:'La partecipazione è chiusa.',
+    thanks:'Il tuo augurio diventa un dono.', demoThanks:'La tua pallina di prova è arrivata sull’albero.',
+    thankYou:'Grazie', pending:'In attesa di moderazione', pendingText:'Questa pallina è un’anteprima personale. L’augurio sarà visibile a tutti dopo l’approvazione.',
+    approved:'Pubblicato', rejected:'Augurio non pubblicato', removed:'Augurio rimosso', view:'Mostra la pallina',
+    privacy:'Privacy', info:'Informativa privacy', privacyDraft:'Bozza per validazione Blazar Group',
+    preview:'Anteprima della tua pallina', stage:'Albero tridimensionale degli auguri', beneficiary:'Beneficiari'
+  },
+  en: {
+    season:'Christmas 2026', demo:'Demo mode', nav:'Wishes', payoff:'One wish, one bauble, one gift.',
+    intro:'This Christmas, your wish lights up the Blazar tree and becomes a gift for children.',
+    promise:'All we ask is a thought. We’ll take care of the gift.',
+    add:'Add your wish', mine:'Find your wish', goList:'Explore wishes',
+    drag:'Drag to rotate · Tap a bauble', fallback:'Illustrated view · Read the wishes below',
+    left:'Rotate left', right:'Rotate right', pause:'Pause rotation', play:'Resume rotation',
+    stats:'Our contribution', count:'Wishes on the tree', pledged:'Pledged', paid:'Paid',
+    demoNote:'Demo wishes and amounts are simulated. Trying the demo generates no donations.',
+    demoPrivacy:'Your test stays in this browser tab. Use an alias or fictional information.',
+    wallTitle:'Wishes on the tree', wallNote:'Each bauble holds a wish. Choose one to read it.',
+    wallEmpty:'Approved wishes will appear here.', more:'Show more wishes', close:'Close',
+    formTitle:'Add your wish', formText:'Choose a bauble, write a wish and pick a beneficiary for Blazar’s contribution.',
+    name:'Name or alias', company:'Company (optional)', message:'Your wish',
+    color:'Bauble colour', charity:'Beneficiary', choose:'Choose a beneficiary',
+    consent:'I agree to publish my name or alias, company if provided, and my wish.',
+    submit:'Light up your bauble', saving:'Submitting…', error:'Check the fields and try again.',
+    used:'A wish is already associated with this invitation.', invalid:'Reopen your personal invitation link to participate.',
+    offline:'The service is temporarily unavailable. Please try again shortly.', closed:'Participation is closed.',
+    thanks:'Your wish becomes a gift.', demoThanks:'Your test bauble has arrived on the tree.',
+    thankYou:'Thank you', pending:'Awaiting moderation', pendingText:'This is your personal preview. Everyone can see your wish after it is approved.',
+    approved:'Published', rejected:'Wish not published', removed:'Wish removed', view:'Show bauble',
+    privacy:'Privacy', info:'Privacy notice', privacyDraft:'Draft for Blazar Group review',
+    preview:'Preview of your bauble', stage:'Interactive three-dimensional wish tree', beneficiary:'Beneficiaries'
+  }
+};
+export const colorNames = {
+  it:{gold:'Oro',cyan:'Ciano',silver:'Argento',violet:'Viola',rose:'Rosa'},
+  en:{gold:'Gold',cyan:'Cyan',silver:'Silver',violet:'Violet',rose:'Rose'}
+};
