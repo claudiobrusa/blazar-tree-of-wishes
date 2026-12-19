@@ -267,7 +267,7 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
 
   function refresh(wishes: Wish[], selected: string, arrival = '') {
     active=selected;hidden=arrival;
-    const shown = wishes.slice(-(low ? 48 : 84));
+    const shown = wishes.slice(-(low ? 48 : 100));
     if(selected && !shown.some(w=>w.id===selected)) {
       const found = wishes.find(w=>w.id===selected);
       if(found) shown.push(found);
