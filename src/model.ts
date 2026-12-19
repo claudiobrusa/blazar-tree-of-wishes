@@ -1,6 +1,7 @@
 export type Language = 'it' | 'en';
 export const colors = {
-  gold: '#ffc16a', cyan: '#66e5ff', silver: '#dce7ff', violet: '#a995ff', rose: '#ff93b9'
+  gold: '#ffc16a', cyan: '#66e5ff', silver: '#dce7ff', violet: '#a995ff', rose: '#ff93b9',
+ emerald:'#00945e',lagoon:'#02babe',plum:'#b033a0',coral:'#ff796a',copper:'#bd5923',pearl:'#fff2cb',midnight:'#21284c'
 } as const;
 export type Color = keyof typeof colors;
 export type Charity = {

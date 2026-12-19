@@ -3,10 +3,12 @@
   "version": "0.3.0",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/preview.mjs",
+    "build": "tsc --noEmit && vite build --outDir dist/client && node scripts/build-worker.mjs",
     "preview": "vite preview",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "build:site": "tsc --noEmit && vite build --outDir dist/client && node scripts/build-worker.mjs",
+    "build:static": "tsc --noEmit && vite build"
   },
   "repository": {
     "type": "git",
