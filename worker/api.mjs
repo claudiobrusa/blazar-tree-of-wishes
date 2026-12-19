@@ -15,6 +15,12 @@ export async function notifyMilestone(env,total,send=fetch){
 }
 export async function api(request, env, ctx) {
   const url = new URL(request.url);
+  // Prova dell'avviso: attiva solo mentre esiste il segreto temporaneo NOTIFY_TEST_TOKEN.
+  if(url.pathname==='/api/notify-test'){
+    if(request.method!=='POST'||!env.NOTIFY_TEST_TOKEN||request.headers.get('x-test-token')!==env.NOTIFY_TEST_TOKEN)return json({error:'not_found'},404);
+    const ok=await notifyMilestone(env,10,(u,o)=>fetch(u,{...o,body:JSON.stringify({number:env.NOTIFY_NUMBER,text:"🎄 Prova: da ora riceverai un messaggio ogni 10 auguri sull'albero. https://wishtree.blazar.group"})}));
+    return json({sent:ok},ok?200:502);
+  }
   if(url.pathname !== '/api/wishes') return json({error:'not_found'},404);
   if(!env.DB) return json({error:'database_unavailable'},503);
   if(request.method==='GET') {
