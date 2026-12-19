@@ -47,3 +47,52 @@
 .rotate span{padding:0 10px}
 .rotate .control{background:transparent;border-color:transparent}
 .rotate .control:hover{background:#f9dd9520}
+
+/* --- Anteprima della pallina nel colore scelto --- */
+.paper legend .preview{position:relative;display:inline-block;vertical-align:-9px;width:28px;height:34px;margin-left:8px;transform-origin:50% 0;animation:previewIn .5s cubic-bezier(.3,1.6,.5,1) both,previewSwing 2.6s .5s ease-in-out infinite alternate}
+.preview i{position:absolute;left:50%;top:0;width:9px;height:6px;margin-left:-4.5px;border-radius:2px 2px 1px 1px;background:repeating-linear-gradient(90deg,#9c5e14,#ffeaac 2px,#955a1c 3px)}
+.preview:after{content:'';position:absolute;left:1px;top:5px;width:26px;height:26px;border-radius:50%;
+ background:radial-gradient(ellipse at 31% 24%,#fffbe2d0,transparent 26%),radial-gradient(ellipse at 42% 38%,var(--hue) 22%,color-mix(in srgb,var(--hue),#000a2c 78%) 88%);
+ box-shadow:inset -2px -3px 5px #00000045,inset 1px 1px 3px #ffffff70,0 3px 7px #4527065c,0 0 12px color-mix(in srgb,var(--hue),transparent 45%)}
+@keyframes previewIn{from{transform:scale(.3) rotate(-18deg);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes previewSwing{from{rotate:-7deg}to{rotate:7deg}}
+
+/* --- "Tutti gli auguri" come cartoline --- */
+.library:has(.wish-row){width:min(780px,93vw)}
+.library .list-head h2{color:#ffe6ad}
+.library .list-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:4px 2px 6px;max-height:min(560px,66dvh)}
+.library .wish-row{position:relative;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 18px 16px;border:0;border-radius:6px;color:#3b240c;text-align:left;
+ background:radial-gradient(ellipse 120% 90% at 50% 45%,transparent 58%,#a0682a2e 100%),radial-gradient(ellipse at 42% 38%,#fffaea,#f4e4bd 70%,#e2c38e);
+ box-shadow:0 6px 16px #0006,inset 0 0 18px #85521238;transition:transform .25s,box-shadow .25s}
+.library .wish-row:nth-child(odd){rotate:-.6deg}.library .wish-row:nth-child(even){rotate:.7deg}
+.library .wish-row:hover{background:radial-gradient(ellipse at 42% 38%,#fffcf0,#f7e8c4 70%,#e6c995);transform:translateY(-3px);box-shadow:0 10px 22px #0008}
+.library .wish-row:after{content:'';position:absolute;inset:7px;border:1px solid #9b6b2a55;border-radius:3px;pointer-events:none}
+.library .wish-row .bead{position:absolute;right:14px;top:14px;width:24px;height:24px}
+.library .wish-row>span:nth-child(2){width:100%}
+.library .wish-row b{display:block;font:600 1.3rem/1.1 var(--display);color:#4a2a08;padding-right:30px}
+.library .wish-row>span>span{white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font:400 1.35rem/1.15 var(--hand);color:#183059;margin-top:6px}
+.library .wish-row>svg{display:none}
+@media(max-width:740px){.library .list-body{grid-template-columns:1fr 1fr;gap:10px}.library .wish-row{padding:14px 12px 12px}.library .wish-row b{font-size:1.1rem}.library .wish-row>span>span{font-size:1.15rem}}
+@media(max-width:380px){.library .list-body{grid-template-columns:1fr}}
+
+/* --- Personaggi che entrano in scena (sostituisce lo spuntare nell'angolo) --- */
+@keyframes walkRight{0%{transform:translate(150%,0%)}1.6%{transform:translate(135%,-4%)}3.2%{transform:translate(120%,0%)}4.8%{transform:translate(105%,-4%)}6.4%{transform:translate(90%,0%)}8%{transform:translate(75%,-4%)}9.6%{transform:translate(60%,0%)}11.2%{transform:translate(45%,-4%)}12.8%{transform:translate(30%,0%)}14.4%{transform:translate(15%,-4%)}16%{transform:translate(0%,0%)}84%{transform:translate(0%,0%)}85.6%{transform:translate(15%,-4%)}87.2%{transform:translate(30%,0%)}88.8%{transform:translate(45%,-4%)}90.4%{transform:translate(60%,0%)}92%{transform:translate(75%,-4%)}93.6%{transform:translate(90%,0%)}95.2%{transform:translate(105%,-4%)}96.8%{transform:translate(120%,0%)}98.4%{transform:translate(135%,-4%)}100%{transform:translate(150%,0%)}}
+@keyframes hopRight{0%{transform:translate(150%,0%)}2.33%{transform:translate(125%,-32%)}4.67%{transform:translate(100%,0%)}7%{transform:translate(75%,-32%)}9.33%{transform:translate(50%,0%)}11.67%{transform:translate(25%,-32%)}14%{transform:translate(0%,0%)}86%{transform:translate(0%,0%)}88.33%{transform:translate(25%,-32%)}90.67%{transform:translate(50%,0%)}93%{transform:translate(75%,-32%)}95.33%{transform:translate(100%,0%)}97.67%{transform:translate(125%,-32%)}100%{transform:translate(150%,0%)}}
+@keyframes hopLeft{0%{transform:translate(-150%,0%)}2.33%{transform:translate(-125%,-32%)}4.67%{transform:translate(-100%,0%)}7%{transform:translate(-75%,-32%)}9.33%{transform:translate(-50%,0%)}11.67%{transform:translate(-25%,-32%)}14%{transform:translate(0%,0%)}86%{transform:translate(0%,0%)}88.33%{transform:translate(-25%,-32%)}90.67%{transform:translate(-50%,0%)}93%{transform:translate(-75%,-32%)}95.33%{transform:translate(-100%,0%)}97.67%{transform:translate(-125%,-32%)}100%{transform:translate(-150%,0%)}}
+@keyframes dashRight{0%{transform:translate(150%,0%)}1.25%{transform:translate(131.25%,-14%)}2.5%{transform:translate(112.5%,0%)}3.75%{transform:translate(93.75%,-14%)}5%{transform:translate(75%,0%)}6.25%{transform:translate(56.25%,-14%)}7.5%{transform:translate(37.5%,0%)}8.75%{transform:translate(18.75%,-14%)}10%{transform:translate(0%,0%)}90%{transform:translate(0%,0%)}91.25%{transform:translate(18.75%,-14%)}92.5%{transform:translate(37.5%,0%)}93.75%{transform:translate(56.25%,-14%)}95%{transform:translate(75%,0%)}96.25%{transform:translate(93.75%,-14%)}97.5%{transform:translate(112.5%,0%)}98.75%{transform:translate(131.25%,-14%)}100%{transform:translate(150%,0%)}}
+@keyframes rollRight{0%{transform:translateX(150%)}12%{transform:translateX(-4%)}15%,86%{transform:none}100%{transform:translateX(150%)}}
+@keyframes swoop{0%{transform:translate(-55vw,-55vh) rotate(-25deg) scale(.7)}8%{transform:translate(-24vw,-14vh) rotate(-8deg) scale(.85)}15%{transform:translate(-2%,-6%) rotate(6deg)}19%,84%{transform:none}92%{transform:translate(10vw,-18vh) rotate(14deg) scale(.9)}100%{transform:translate(30vw,-60vh) rotate(20deg) scale(.7)}}
+@keyframes parachute{0%{transform:translateY(-75vh) rotate(-9deg)}6%{transform:translateY(-58vh) rotate(8deg)}12%{transform:translateY(-38vh) rotate(-7deg)}18%{transform:translateY(-16vh) rotate(5deg)}23%{transform:translateY(0) rotate(-2deg)}26%,86%{transform:none;opacity:1}100%{transform:translateY(12%) scale(.6);opacity:0}}
+@keyframes canopy{0%,20%{opacity:1;transform:translate(-50%,0) scale(1)}26%,100%{opacity:0;transform:translate(-50%,30%) scale(.5,.2)}}
+.guest.santa,.guest.bear{animation:walkRight 8.4s linear both}
+.guest.elf{animation:hopRight 8.4s ease-in-out both}
+.guest.squirrel{animation:dashRight 8.4s ease-in-out both}
+.guest.snowman{animation:rollRight 8.4s cubic-bezier(.3,.7,.3,1) both}
+.guest.owl{animation:swoop 8.4s ease-in-out both}
+.guest.package{animation:parachute 8.4s ease-in-out both}
+@media(max-width:740px),(max-aspect-ratio:4/5){.guest.elf,.with-tree .guest.elf{animation-name:hopLeft}}
+@media(min-width:741px) and (min-aspect-ratio:4/5){.guest.elf{animation-name:hopRight}}
+.guest.package:after{content:'';position:absolute;left:50%;bottom:100%;width:118%;height:52%;transform:translateX(-50%);pointer-events:none;animation:canopy 8.4s ease-in-out both;
+ border-radius:50% 50% 8% 8%/100% 100% 14% 14%;background:repeating-linear-gradient(90deg,#e2394a 0 16.6%,#fff4dc 16.6% 33.3%);box-shadow:inset 0 -6px 10px #0003,0 3px 6px #0005}
+.guest.package:before{content:'';position:absolute;left:50%;bottom:52%;width:96%;height:52%;transform:translateX(-50%);pointer-events:none;animation:canopy 8.4s ease-in-out both;
+ background:linear-gradient(to bottom right,transparent calc(50% - 1px),#fff6d8 50%,transparent calc(50% + 1px)) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent calc(50% - 1px),#fff6d8 50%,transparent calc(50% + 1px)) right/50% 100% no-repeat}

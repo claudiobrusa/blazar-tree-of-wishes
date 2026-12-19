@@ -257,7 +257,7 @@ function App(){
           <form onSubmit={submit}>
             <label>Il tuo nome<input name="name" ref={nameField} value={name} onChange={e=>setName(e.target.value)} maxLength={50} placeholder="Firma la pergamena" autoComplete="off" disabled={saving||leaving} required/></label>
             <label>Il tuo messaggio<textarea name="message" rows={3} value={message} onChange={e=>setMessage(e.target.value)} maxLength={200} placeholder="..." disabled={saving||leaving} required/><small>{message.length}/200</small></label>
-            <fieldset disabled={saving||leaving}><legend>Colore della pallina · <span aria-live="polite">{hues[color]}</span></legend>
+            <fieldset disabled={saving||leaving}><legend>Colore della pallina · <span aria-live="polite">{hues[color]}</span><span className="preview" key={color} style={{'--hue':enamels[color]} as CSSProperties} aria-hidden="true"><i/></span></legend>
              <div className="swatches">{(Object.keys(hues) as Color[]).map(key=><button type="button" className="swatch" aria-label={hues[key]} title={hues[key]} aria-pressed={key===color} key={key} style={{'--hue':enamels[key]} as CSSProperties} onClick={()=>choose(key)} />)}</div>
             </fieldset>
             <label className="consent"><input type="checkbox" name="consent" disabled={saving||leaving} required/><span>Acconsento a pubblicare il mio nome e il mio messaggio sull’albero degli auguri.</span></label>
