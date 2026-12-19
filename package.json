@@ -2,7 +2,7 @@
   "name": "blazar-tree-of-wishes",
   "version": "0.3.0",
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs",
     "dev": "node scripts/preview.mjs",
     "build": "tsc --noEmit && vite build --outDir dist/client && node scripts/build-worker.mjs",
     "preview": "vite preview",

@@ -2,7 +2,18 @@ const allowedColors = new Set(['gold','cyan','silver','violet','rose','emerald',
 const json=(payload,status=200)=>new Response(JSON.stringify(payload),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 // The previous public version accepted five colors. Keep its rows intact.
 const allWishes = 'SELECT id,name,message,color,created_at FROM wishes_test UNION ALL SELECT id,name,message,color,created_at FROM wishes';
-export async function api(request, env) {
+// Avviso WhatsApp (Evolution API) ogni 10 auguri. Indirizzo, linea e numero arrivano dalla configurazione del Worker,
+// la chiave è un segreto (EVOLUTION_API_KEY): nulla di tutto questo sta nel repository.
+export function milestoneText(total){return total>0&&total%10===0?`🎄 L'albero degli auguri ha raggiunto ${total} auguri! https://wishtree.blazar.group`:''}
+export async function notifyMilestone(env,total,send=fetch){
+  const text=milestoneText(total);
+  if(!text||!env.EVOLUTION_URL||!env.EVOLUTION_API_KEY||!env.EVOLUTION_INSTANCE||!env.NOTIFY_NUMBER)return false;
+  const res=await send(`${String(env.EVOLUTION_URL).replace(/\/+$/,'')}/message/sendText/${encodeURIComponent(env.EVOLUTION_INSTANCE)}`,
+    {method:'POST',headers:{'content-type':'application/json',apikey:env.EVOLUTION_API_KEY},body:JSON.stringify({number:env.NOTIFY_NUMBER,text})});
+  if(!res.ok)console.error('whatsapp notify failed',res.status);
+  return res.ok;
+}
+export async function api(request, env, ctx) {
   const url = new URL(request.url);
   if(url.pathname !== '/api/wishes') return json({error:'not_found'},404);
   if(!env.DB) return json({error:'database_unavailable'},503);
@@ -18,8 +29,13 @@ export async function api(request, env) {
   if(!body || typeof body!=='object' || typeof body.name!=='string' || typeof body.message!=='string' || !allowedColors.has(body.color) || body.consent!==true || body.website || typeof body.id!=='string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.id))return json({error:'invalid'},400);
   const name=body.name.trim(), message=body.message.trim();
   if(!name||name.length>50||!message||message.length>200)return json({error:'invalid'},400);
-  await env.DB.prepare('INSERT OR IGNORE INTO wishes(id,name,message,color) SELECT ?1,?2,?3,?4 WHERE NOT EXISTS (SELECT 1 FROM wishes_test WHERE id=?1)').bind(body.id,name,message,body.color).run();
+  const inserted=await env.DB.prepare('INSERT OR IGNORE INTO wishes(id,name,message,color) SELECT ?1,?2,?3,?4 WHERE NOT EXISTS (SELECT 1 FROM wishes_test WHERE id=?1)').bind(body.id,name,message,body.color).run();
   const wish=await env.DB.prepare('SELECT * FROM (' + allWishes + ') WHERE id=?').bind(body.id).first();
   if(!wish || wish.name!==name || wish.message!==message || wish.color!==body.color)return json({error:'conflict'},409);
+  if(inserted?.meta?.changes===1){
+    const counted=await env.DB.prepare('SELECT COUNT(*) AS n FROM (' + allWishes + ')').first();
+    const job=notifyMilestone(env,Number(counted?.n)).catch(e=>console.error('whatsapp notify error',e.message));
+    if(ctx?.waitUntil)ctx.waitUntil(job);
+  }
   return json({wish},201);
 }
