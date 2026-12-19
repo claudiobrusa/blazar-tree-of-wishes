@@ -41,7 +41,7 @@
 }
 .greeting .from-us{color:#ffdf9a}
 /* Frasi del ringraziamento: stesso corsivo della firma Blazar, in argento. */
-.thankyou .greeting p:not(.from-us){color:#dfe5ec;background:linear-gradient(180deg,#fbfcfd 0%,#c4ccd6 55%,#eef2f6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 5px #000a)}
+.thankyou .greeting p:not(.from-us){color:#f4f7fa;background:linear-gradient(180deg,#ffffff 0%,#e9eef4 50%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px #dfe9ff8c) drop-shadow(0 1px 2px #000c)}
 .thankyou .tree-title h2{overflow-wrap:anywhere;white-space:normal}
 .thankyou .tree-title h2 span{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:740px),(max-aspect-ratio:4/5){
@@ -147,3 +147,8 @@
   .header .control { width: 34px; height: 34px; }
   .header .navlink svg { display: none; }
 }
+/* Frasi della home nello stesso corsivo argento del ringraziamento. */
+.intro p.payoff{font-family:var(--hand);font-size:clamp(1.4rem,2.2vw,2.15rem);line-height:1.22;letter-spacing:.005em}
+.intro p.payoff span{color:#f4f7fa;background:linear-gradient(180deg,#ffffff 0%,#e9eef4 50%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px #dfe9ff8c) drop-shadow(0 1px 2px #000c)}
+@media(max-width:740px),(max-aspect-ratio:4/5){.intro p.payoff{font-size:clamp(1.35rem,5.8vw,1.95rem)}}
+@media(max-height:675px) and (max-width:740px){.intro p.payoff{font-size:1.25rem}}
