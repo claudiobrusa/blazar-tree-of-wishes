@@ -12,3 +12,10 @@ export function previewMilestone(search:string,step=STEP):number{
   const n=raw&&/^\d{1,5}$/.test(raw)?Number(raw):0;
   return n>0&&n%step===0?n:0;
 }
+/** Piccoli fuochi ogni 10 auguri (i multipli di 100 hanno la festa grande). */
+export const SPARK=10;
+export function previewSparks(search:string):number{
+  const raw=new URLSearchParams(search).get('fuochi');
+  const n=raw&&/^\d{1,5}$/.test(raw)?Number(raw):0;
+  return n>0&&n%SPARK===0&&n%STEP!==0?n:0;
+}

@@ -31,3 +31,11 @@
 .party-number{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 .party-close{display:block;margin:28px auto 0;position:relative}
 @media(max-width:740px){.party-line{font-size:1.3rem}.party-sign{font-size:1.25rem}.party-title{font-size:1.75rem}}
+/* --- Piccoli fuochi ogni 10 auguri --- */
+.fireworks{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.fireworks .burst{animation-iteration-count:2}
+.fireworks .burst i{animation-iteration-count:2}
+.sparks-note{position:absolute;left:50%;top:clamp(84px,13vh,140px);transform:translateX(-50%);white-space:nowrap;
+  font:400 clamp(1.6rem,3vw,2.4rem)/1 var(--hand);color:#ffe0a6;text-shadow:0 0 14px #ffc95c99,0 2px 6px #000c;animation:noteIn 5.2s ease both}
+@keyframes noteIn{0%{opacity:0;transform:translate(-50%,10px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@media(max-width:740px){.sparks-note{top:auto;bottom:calc(29.5% + 4px);font-size:1.7rem}}
