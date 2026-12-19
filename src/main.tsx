@@ -1,7 +1,5 @@
 import { nomeInvitato } from './nomeInvitato';
 import {Guests, Gallery, Paints} from './Guests';
-import { Companions } from './Companions';
-import './companions.css';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Color } from './model';
@@ -175,16 +173,11 @@ function App(){
  const welcome=(arrived||phase==='sending')&&recent?wishes.find(w=>w.id===recent):undefined;
  const own=ownId?wishes.find(w=>w.id===ownId):undefined;
  const treeCount=combined.length;
- const locate=useCallback((id:string)=>tree.current?.position(id),[]);
- const wishIds=useRef<string[]>([]);wishIds.current=combined.map(w=>w.id);
- const pickWish=useCallback(()=>{const ids=wishIds.current;return ids.length?ids[Math.floor(Math.random()*ids.length)]:undefined},[]);
- const ringBug=useCallback(()=>chimes.ring(1175,0,.65),[chimes]);
  return <div ref={stage} className={'experience '+(showTree?'with-tree ':'')+(fromTree?'from-tree ':'')+(paused||reduced?'paused ':'')+(modal?'is-focus':'')} data-scene={phase} style={css}>
   <div className="landscape" aria-hidden="true"/><div className="shade" aria-hidden="true"/>
   <div className="aurora" aria-hidden="true"/>
   <canvas className="weather" aria-hidden="true"/>
   <Paints/>
-  {is3d&&<Companions phase={phase} target={recent} still={still} locate={locate} pick={pickWish} ring={ringBug}/>}
   {!modal&&!still&&!browsing&&<Guests key={visit.id} start={visit.i} delay={welcome&&visit.id===0?2700:0} ring={()=>chimes.ring(1175,0,.65)}/>}
   <dialog className="library surprises" ref={gallery} aria-labelledby="gallery-title" onClose={()=>setBrowsing(false)}>
     <div className="list-head"><h2 id="gallery-title">Le sorprese di Natale</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
