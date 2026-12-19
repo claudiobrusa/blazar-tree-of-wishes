@@ -11,6 +11,7 @@ import { Chimes } from './chimes';
 import { readOwnWish, rememberOwnWish } from './ownWish';
 import './parchment.css';
 import './christmas.css';
+import './polish.css';
 
 const hues:Record<Color,string>={cyan:'Blu zaffiro',gold:'Oro',rose:'Rosso rubino',silver:'Argento',violet:'Viola',emerald:'Verde smeraldo',lagoon:'Turchese',plum:'Orchidea',coral:'Corallo',copper:'Rame',pearl:'Perla',midnight:'Blu notte'};
 const verses=['Ogni augurio accende una luce.','Ogni luce racconta una storia.','Ogni storia ci avvicina.','Insieme illuminiamo il futuro.'];
@@ -215,7 +216,7 @@ function App(){
        </div>
        <div className="tree-actions">
          {!welcome&&!ownId&&<button className="cta" onClick={()=>open()}><Icon name="feather"/>Accendi la tua luce</button>}
-         <button className="collection" onClick={()=>list.current?.showModal()}><Icon name="book" size={18}/>Tutti gli auguri ({treeCount})</button>
+         <button className="collection" onClick={()=>list.current?.showModal()}><Icon name="book" size={18}/>Tutti gli auguri<span className="count" aria-label={treeCount+' auguri'}>{treeCount}</span></button>
          {(welcome??own)&&<button className="reread" onClick={()=>open(welcome??own)}>Rileggi il tuo augurio</button>}
        </div>
      </div>

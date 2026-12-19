@@ -1,0 +1,49 @@
+/* Rifinitura grafica: pergamena più "carta antica", azioni dell'albero più ordinate. */
+
+/* --- Pergamena --- */
+.paper{background:
+  radial-gradient(ellipse 120% 90% at 50% 45%,transparent 55%,#a0682a33 85%,#7a4a1a55 100%),
+  radial-gradient(ellipse 30% 18% at 82% 14%,#c8964d1f,transparent 70%),
+  radial-gradient(ellipse 26% 20% at 14% 80%,#b9853e1c,transparent 70%),
+  linear-gradient(90deg,#9c692333,transparent 7% 93%,#92622938),
+  radial-gradient(ellipse at 42% 38%,#fffaea,#f7e8c2 64%,#e2c38e);
+ box-shadow:inset 0 0 34px #85521255,inset 0 0 3px #6b40144d}
+.paper:before{opacity:.13}
+.paper:after{inset:12px;border:1px solid #9b6b2a8f;outline:1px solid #b98a4555;outline-offset:4px;
+ background:
+  radial-gradient(circle at 0 0,#b07f3a 0 2px,transparent 3px) 2px 2px/14px 14px no-repeat,
+  radial-gradient(circle at 100% 0,#b07f3a 0 2px,transparent 3px) calc(100% - 2px) 2px/14px 14px no-repeat,
+  radial-gradient(circle at 0 100%,#b07f3a 0 2px,transparent 3px) 2px calc(100% - 2px)/14px 14px no-repeat,
+  radial-gradient(circle at 100% 100%,#b07f3a 0 2px,transparent 3px) calc(100% - 2px) calc(100% - 2px)/14px 14px no-repeat}
+.paper h2{color:#4a2a08;text-shadow:0 1px 0 #fff6dd}
+.paper h2#scroll-title:after,.letter h2:after{content:'';display:block;width:132px;height:12px;margin:12px auto 0;
+ background:
+  radial-gradient(circle,#a3712f 0 2.6px,transparent 3.2px) center/12px 12px no-repeat,
+  linear-gradient(90deg,transparent,#a3712f99 30%,transparent 44% 56%,#a3712f99 70%,transparent) center/100% 1px no-repeat}
+.paper label,.paper legend{font-family:var(--display);font-size:1.12rem;font-weight:600;letter-spacing:.03em;color:#5b3711;font-variant:small-caps}
+.paper legend span{font-variant:normal;font-style:italic;font-weight:500;color:#8a5a20}
+.paper small{font:italic 500 .95rem var(--display);color:#7d5a32}
+.paper .consent{font-family:var(--display);font-variant:normal;font-size:1rem;font-weight:500;letter-spacing:0;line-height:1.25;color:#4f3214}
+.paper textarea{background:repeating-linear-gradient(transparent 0 30px,#9e722a52 30px 31px);background-position:0 3px}
+.seal{position:relative;min-height:52px;border-radius:28px;color:#ffe9bd;font:600 1.24rem var(--display);letter-spacing:.03em;
+ background:radial-gradient(ellipse at 50% 0,#c23a3a 0,#8e1a22 55%,#64101a 100%);border:1px solid #d9a95c;
+ box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 4px #3d050d73,0 5px 12px #5b0d1640;text-shadow:0 1px 1px #3d050d}
+.seal:hover{background:radial-gradient(ellipse at 50% 0,#d24646 0,#9c1f28 55%,#6c121c 100%)}
+.seal svg{color:#ffd88a}
+.swatch[aria-pressed=true]:after{border-color:#8a5a20;box-shadow:0 0 0 2px #c9984a33}
+.close{color:#6b4116}
+
+/* --- Azioni accanto all'albero --- */
+.collection{padding:8px 16px 8px 14px;border:1px solid #ffe2a540;border-radius:999px;background:#0a1d43a6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px #00061a40;transition:border-color .25s,background .25s}
+.collection:hover{border-color:#ffdc91aa;background:#12295aa6}
+.collection .count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:2px;border-radius:12px;background:linear-gradient(135deg,#ffe8b1,#f2c26e);color:#15193a;font-size:.8rem;font-weight:650}
+.reread{margin-top:0}
+@media(min-width:741px) and (min-aspect-ratio:4/5){
+ .tree-actions{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px}
+ .tree-actions .reread{flex-basis:100%;justify-content:flex-start}
+ .thankyou .tree-actions{gap:10px 16px}
+}
+.rotate{gap:6px;padding:4px;border-radius:999px;border:1px solid #d5e0ff2e;background:#05153470;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.rotate span{padding:0 10px}
+.rotate .control{background:transparent;border-color:transparent}
+.rotate .control:hover{background:#f9dd9520}
