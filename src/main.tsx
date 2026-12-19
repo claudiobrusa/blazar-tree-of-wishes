@@ -40,7 +40,7 @@ function App(){
  const [phase,setPhase]=useState<Phase>('home');
  const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(false);
  const [wishes,setWishes]=useState<SharedWish[]>([]),[offline,setOffline]=useState(false);
- const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(''),[arrived,setArrived]=useState(false);
+ const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(readOwnWish),[arrived,setArrived]=useState(false);
  const [color,setColor]=useState<Color>('cyan'),[name,setName]=useState(''),[message,setMessage]=useState('');
  const [saving,setSaving]=useState(false),[error,setError]=useState(''),[is3d,set3d]=useState(true);
  const [fromTree,setFromTree]=useState(false);
@@ -73,6 +73,9 @@ function App(){
       try{
         const data=await getWishes();if(!live||dataRev.current!==rev)return;
         setOffline(false);
+        // Se l’augurio ricordato non esiste più (cancellato), si può scriverne uno nuovo.
+        const mine=readOwnWish();
+        if(rev===1&&mine&&!data.wishes.some(w=>w.id===mine)){rememberOwnWish('');setOwnId('');setRecent(r=>r===mine?'':r)}
         setWishes(prev=>prev.length===data.wishes.length&&prev.every((item,i)=>item.id===data.wishes[i].id)?prev:data.wishes);
       }catch{if(live&&dataRev.current===rev)setOffline(true)}
    };
@@ -200,7 +203,8 @@ function App(){
     <p className="payoff" key={home?'intro':'away'} aria-label={verses.join(' ')}>
       {verses.map((line,i)=><span key={line} aria-hidden="true" style={{animationDelay:i*7+'s'}}>{line}</span>)}
     </p>
-    <button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>{ownId?'Rileggi il tuo augurio':'Accendi la tua luce'}</button>
+    {ownId?<button className="cta" onClick={goTree}><Icon name="pine" size={22}/>Trova la tua luce sull’albero</button>
+     :<button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>Accendi la tua luce</button>}
     <div className="signoff">Together, Bigger.</div>
    </section>
    <section className={welcome?'tree-view thankyou':'tree-view'} inert={!treeMode} aria-label="Albero tridimensionale degli auguri">

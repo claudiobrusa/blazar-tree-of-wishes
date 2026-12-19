@@ -184,7 +184,7 @@ dialog::backdrop{background:transparent}
  .tree-actions{position:absolute;top:79.7%;gap:.35vh;align-items:center;margin:0}
  .tree-actions .cta{min-height:clamp(42px,6.1dvh,56px);padding:9px 20px}
  .collection,.reread{font-size:.9rem;min-height:35px}
- .reread{display:none}
+ .thankyou .reread{display:none}
  .rotate{font-size:.82rem;gap:14px}
  .rotate .control{width:36px;height:36px}
  .parchment{width:min(424px,calc(100vw - 46px))}
