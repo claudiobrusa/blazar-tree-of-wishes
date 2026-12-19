@@ -13,6 +13,7 @@ export async function notifyMilestone(env,total,send=fetch){
   if(!res.ok)console.error('whatsapp notify failed',res.status);
   return res.ok;
 }
+export const WISHES_TTL=10;
 export async function api(request, env, ctx) {
   const url = new URL(request.url);
   // Prova dell'avviso: attiva solo mentre esiste il segreto temporaneo NOTIFY_TEST_TOKEN.
@@ -23,9 +24,19 @@ export async function api(request, env, ctx) {
   }
   if(url.pathname !== '/api/wishes') return json({error:'not_found'},404);
   if(!env.DB) return json({error:'database_unavailable'},503);
+  // Elenco condiviso: per 10 secondi tutti i visitatori ricevono la stessa copia, così il database viene letto poco.
+  const cache=globalThis.caches?.default, cacheKey=new Request(url.origin+'/api/wishes');
   if(request.method==='GET') {
+    const hit=cache&&await cache.match(cacheKey);
+    if(hit) return new Response(hit.body,{status:200,headers:{...Object.fromEntries(hit.headers),'cache-control':'no-store','x-wishes-cache':'hit'}});
     const result = await env.DB.prepare(allWishes + ' ORDER BY created_at ASC,id ASC').all();
-    return json({wishes:result.results, count:result.results.length});
+    const fresh=json({wishes:result.results, count:result.results.length});
+    if(cache){
+      const stored=new Response(fresh.clone().body,{headers:{'content-type':'application/json; charset=utf-8','cache-control':'public, max-age='+WISHES_TTL}});
+      const job=cache.put(cacheKey,stored).catch(()=>{});
+      if(ctx?.waitUntil)ctx.waitUntil(job);else await job;
+    }
+    return fresh;
   }
   if(request.method!=='POST') return json({error:'method_not_allowed'},405);
   if(request.headers.get('origin') && request.headers.get('origin') !== url.origin) return json({error:'invalid_origin'},403);
@@ -39,6 +50,7 @@ export async function api(request, env, ctx) {
   const wish=await env.DB.prepare('SELECT * FROM (' + allWishes + ') WHERE id=?').bind(body.id).first();
   if(!wish || wish.name!==name || wish.message!==message || wish.color!==body.color)return json({error:'conflict'},409);
   if(inserted?.meta?.changes===1){
+    if(cache){const gone=cache.delete(cacheKey).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(gone);else await gone}
     const counted=await env.DB.prepare('SELECT COUNT(*) AS n FROM (' + allWishes + ')').first();
     const job=notifyMilestone(env,Number(counted?.n)).catch(e=>console.error('whatsapp notify error',e.message));
     if(ctx?.waitUntil)ctx.waitUntil(job);
