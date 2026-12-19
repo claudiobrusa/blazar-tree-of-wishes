@@ -31,3 +31,14 @@ export function Celebration({value,still,done}:{value:number;still:boolean;done:
     </div>
   </div>;
 }
+
+export function Fireworks({value,done}:{value:number;done:()=>void}){
+  useEffect(()=>{const t=setTimeout(done,5200);return ()=>clearTimeout(t)},[done,value]);
+  const spots=[[22,18,0],[70,12,.45],[46,26,.9],[84,30,1.35],[12,34,1.8],[60,8,2.3]];
+  return <div className="fireworks" aria-hidden="true">
+    {spots.map(([x,y,d],i)=><span key={i} className="burst" style={{left:x+'%',top:y+'%',animationDelay:d+'s','--c':colors[i%colors.length]} as CSSProperties}>
+      {Array.from({length:12},(_,j)=><i key={j} style={{'--a':j*30+'deg'} as CSSProperties}/>)}
+    </span>)}
+    <div className="sparks-note" role="status">{value} auguri accesi!</div>
+  </div>;
+}

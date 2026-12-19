@@ -16,3 +16,11 @@ test('anteprima solo con multipli di 100',()=>{
   assert.equal(previewMilestone('?festa=<b>'),0);
   assert.equal(previewMilestone('?nome=Claudio'),0);
 });
+import { previewSparks, SPARK } from '../src/milestone.ts';
+test('fuochi ogni 10 auguri',()=>{
+  assert.equal(crossedMilestone(19,20,SPARK),20);
+  assert.equal(crossedMilestone(20,21,SPARK),0);
+  assert.equal(previewSparks('?fuochi=30'),30);
+  assert.equal(previewSparks('?fuochi=100'),0);
+  assert.equal(previewSparks('?fuochi=15'),0);
+});
