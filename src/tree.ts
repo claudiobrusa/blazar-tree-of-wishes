@@ -139,6 +139,8 @@ export type TreeHandle = {
 };
 type Select = (id: string) => void;
 
+const HEADROOM=.24;
+
 export function createTree(host: HTMLElement, select: Select, prefersReduced: boolean, lost: () => void): TreeHandle {
   let reduced=prefersReduced, hoverId='',clock=0;
   const low = matchMedia('(max-width: 720px)').matches || navigator.hardwareConcurrency <= 4;
@@ -149,6 +151,7 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
   host.append(renderer.domElement);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden','true');
+  Object.assign(canvas.style,{position:'absolute',left:'0',bottom:'0',width:'100%',pointerEvents:'none'});
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(36,1,.1,45);
   const root = new T.Group(); scene.add(root);
@@ -173,7 +176,7 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
     track(structure,points,strand===0?'#9aeaff':strand===1?'#e4ad68':'#3e94ed',strand === 0 ? .62 : .28);
   }
 
-  for (const [loops,phase,tint] of [[5.3,0,'#66cfff'],[6.4,2.18,'#ffc980']] as const) {
+  for (const [loops,phase,tint] of [[5.3,0,'#66cfff'],[6.4,2.18,'#ffc980'],[5.85,4.24,'#ff3b4e']] as const) {
     const path = new T.CatmullRomCurve3(Array.from({length:140},(_,i)=>{
       const t=i/139, angle=t*TAU*loops+phase;
       const r=(2.39-2.32*t)*(.93+.07*Math.sin(t*23+(phase?1:0)));
@@ -264,7 +267,7 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
 
   function refresh(wishes: Wish[], selected: string, arrival = '') {
     active=selected;hidden=arrival;
-    const shown = wishes.slice(-(low ? 48 : 84));
+    const shown = wishes.slice(-(low ? 48 : 100));
     if(selected && !shown.some(w=>w.id===selected)) {
       const found = wishes.find(w=>w.id===selected);
       if(found) shown.push(found);
@@ -316,11 +319,15 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
   function fit() {
     const width=host.clientWidth, height=host.clientHeight;
     if(!width || !height) return;
-    renderer.setSize(width,height);
+    // The canvas reaches above the host so the star's glow fades out instead of being cut.
+    const head=Math.round(height*HEADROOM);
+    renderer.setSize(width,height+head,false);
+    canvas.style.height=(height+head)+'px';
     camera.aspect=width/height;
     const distance=Math.max(10.55,7.63/camera.aspect);
     camera.position.set(0,4.0,distance);
     camera.lookAt(0,2.77,0);
+    camera.setViewOffset(width,height,0,-head,width,height+head);
     camera.updateProjectionMatrix();
     if(reduced) draw(performance.now());
   }
@@ -333,7 +340,7 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
     if(!reduced && elapsed>2.5) idleFrames=gap>34?idleFrames+1:Math.max(0,idleFrames-2);
     if(idleFrames>=25 && ratio>1) {
       ratio=1; renderer.setPixelRatio(1);
-      renderer.setSize(host.clientWidth,host.clientHeight);
+      fit();
       clouds.forEach(p=>{p.material.uniforms.uRatio.value=1; p.geometry.setDrawRange(0,Math.floor(p.geometry.attributes.position.count*.66));});
       idleFrames=0;
     }
@@ -371,14 +378,14 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
     visible=entry.isIntersecting; if(visible && (reduced || wasHidden)) draw(performance.now());
     wasHidden=!visible;
   }); intersection.observe(host);
-  const down = (e: PointerEvent) => {if(!e.isPrimary || e.button!==0) return; dragging=true;hoverId='';canvas.style.cursor='';glide=0; lastX=e.clientX; travel=0; canvas.setPointerCapture(e.pointerId);};
+  const down = (e: PointerEvent) => {if(!e.isPrimary || e.button!==0) return; dragging=true;hoverId='';host.style.cursor='';glide=0; lastX=e.clientX; travel=0; host.setPointerCapture(e.pointerId);};
   const move = (e: PointerEvent) => {
     if(!e.isPrimary)return;
-    if(!dragging){if(e.pointerType==='mouse'){hoverId=pick(e)||'';canvas.style.cursor=hoverId?'pointer':''}return}
+    if(!dragging){if(e.pointerType==='mouse'){hoverId=pick(e)||'';host.style.cursor=hoverId?'pointer':''}return}
     const delta=e.clientX-lastX; yaw+=delta*.012; travel+=Math.abs(delta); lastX=e.clientX;
     if(reduced) draw(performance.now());
   };
-  const leave=()=>{hoverId='';canvas.style.cursor=''};
+  const leave=()=>{hoverId='';host.style.cursor=''};
   const cancel = () => {dragging=false; holdUntil=performance.now()+1900;};
   const up = (e: PointerEvent) => {
     if(!dragging || !e.isPrimary) return;
@@ -399,9 +406,9 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
     }).filter(orb=>orb.distance<18).sort((a,b)=>a.distance-b.distance || a.z-b.z);
     return visibleOrbs[0]?.id;
   };
-  canvas.addEventListener('pointerleave',leave);
-  canvas.addEventListener('pointerdown',down); canvas.addEventListener('pointermove',move);
-  canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',cancel);
+  host.addEventListener('pointerleave',leave);
+  host.addEventListener('pointerdown',down); host.addEventListener('pointermove',move);
+  host.addEventListener('pointerup',up); host.addEventListener('pointercancel',cancel);
   canvas.addEventListener('webglcontextlost',lost,{once:true});
   fit();
   if(!reduced) frame=requestAnimationFrame(loop);
@@ -418,9 +425,9 @@ export function createTree(host: HTMLElement, select: Select, prefersReduced: bo
       else if(enabled)frame=requestAnimationFrame(loop);
     },
     destroy(){
-      canvas.removeEventListener('pointerleave',leave);
-      canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);
-      canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);
+      host.removeEventListener('pointerleave',leave);
+      host.removeEventListener('pointerdown',down);host.removeEventListener('pointermove',move);
+      host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',cancel);
       canvas.removeEventListener('webglcontextlost',lost);
       cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();
       const disposal=new Set<T.Material | T.BufferGeometry>();

@@ -1,0 +1,33 @@
+/* --- Festa per i traguardi (100, 200, 300 auguri…) --- */
+.celebration{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.party-veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#2b1d4fcc 0%,#0a1435e6 55%,#020817f2 100%);animation:veilIn .7s ease both}
+.party-card{position:relative;text-align:center;padding:0 24px;max-width:min(760px,92vw);animation:cardIn 1.1s .25s cubic-bezier(.2,1.4,.3,1) both}
+.party-eyebrow{font:600 clamp(.8rem,1.3vw,1rem)/1 Roboto,Arial,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#ffd877}
+.party-number{font:400 clamp(130px,26vw,300px)/.9 var(--display);letter-spacing:-.04em;margin:8px 0 0;
+  background:linear-gradient(180deg,#fff6d8 0%,#ffd877 45%,#e6a443 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 28px #ffc95c88) drop-shadow(0 4px 10px #000a);animation:numberGlow 2.4s 1.2s ease-in-out infinite alternate}
+.party-title{font:400 clamp(1.9rem,4.4vw,3.6rem)/1.05 var(--display);color:#fffaf0;margin-top:4px}
+.party-line,.party-sign{font:400 clamp(1.35rem,2.6vw,2.1rem)/1.25 var(--hand);margin:18px auto 0;max-width:30ch;
+  color:#f4f7fa;background:linear-gradient(180deg,#fff 0%,#e9eef4 50%,#fff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px #dfe9ff8c)}
+.party-sign{margin-top:6px;color:#ffe0a6;background:none;-webkit-text-fill-color:#ffe0a6}
+.party-close{margin-top:28px;font:500 1rem Roboto,Arial,sans-serif;color:#15193a;background:linear-gradient(135deg,#ffe8b1,#f2c26e);border:0;border-radius:999px;padding:12px 30px;cursor:pointer;box-shadow:0 6px 22px #ffc95c55}
+.confetto{position:absolute;top:-6vh;border-radius:2px;opacity:0;animation:confettoFall linear infinite}
+.confetto.round{border-radius:50%}
+.burst{position:absolute;width:0;height:0;animation:burstPop 2.6s ease-out infinite}
+.burst i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);transform:rotate(var(--a)) translateY(0)}
+.burst{--r:clamp(60px,11vw,150px)}
+.burst i{animation:inherit;animation-name:sparkFly}
+@keyframes veilIn{from{opacity:0}}
+@keyframes cardIn{from{opacity:0;transform:scale(.6) translateY(30px)}}
+@keyframes numberGlow{to{filter:drop-shadow(0 0 46px #ffd877cc) drop-shadow(0 4px 10px #000a)}}
+@keyframes confettoFall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),112vh,0) rotate(var(--spin))}}
+@keyframes burstPop{0%,100%{opacity:1}}
+@keyframes sparkFly{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(1.4)}10%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--r)) scale(.4)}}
+.celebration.still .party-card,.celebration.still .party-veil,.celebration.still .party-number{animation:none}
+@media(max-width:740px){.party-line{max-width:22ch}}
+.party-veil{background:radial-gradient(ellipse at 50% 48%,#2b1d4ff0 0%,#0a1435f5 55%,#020817fa 100%)}
+.party-card{z-index:2}
+.confetto,.burst{z-index:1}
+.party-number{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.party-close{display:block;margin:28px auto 0;position:relative}
+@media(max-width:740px){.party-line{font-size:1.3rem}.party-sign{font-size:1.25rem}.party-title{font-size:1.75rem}}

@@ -9,6 +9,8 @@ import { enamels } from './jewel';
 import { forTree, getWishes, saveWish, type SharedWish } from './shared-wishes';
 import { Chimes } from './chimes';
 import { readOwnWish, rememberOwnWish } from './ownWish';
+import { Celebration } from './Celebration';
+import { crossedMilestone, previewMilestone } from './milestone';
 import './parchment.css';
 import './christmas.css';
 import './polish.css';
@@ -40,7 +42,7 @@ function App(){
  const [phase,setPhase]=useState<Phase>('home');
  const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(false);
  const [wishes,setWishes]=useState<SharedWish[]>([]),[offline,setOffline]=useState(false);
- const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(''),[arrived,setArrived]=useState(false);
+ const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(readOwnWish),[arrived,setArrived]=useState(false);
  const [color,setColor]=useState<Color>('cyan'),[name,setName]=useState(''),[message,setMessage]=useState('');
  const [saving,setSaving]=useState(false),[error,setError]=useState(''),[is3d,set3d]=useState(true);
  const [fromTree,setFromTree]=useState(false);
@@ -48,6 +50,8 @@ function App(){
  const [visit,setVisit]=useState({i:0,id:0});
  const [browsing,setBrowsing]=useState(false);
  const [ownId,setOwnId]=useState(readOwnWish);
+ const [party,setParty]=useState(()=>previewMilestone(location.search));
+ const seen=useRef(-1);
  const chimes=useMemo(()=>new Chimes(),[]);
  const formId=useRef(''),lastAttempt=useRef(''),start=useRef(0),origin=useRef<Snapshot['origin']>(undefined);
  const panel=useRef<HTMLDialogElement>(null),list=useRef<HTMLDialogElement>(null),nameField=useRef<HTMLInputElement>(null);
@@ -73,6 +77,9 @@ function App(){
       try{
         const data=await getWishes();if(!live||dataRev.current!==rev)return;
         setOffline(false);
+        // Se l’augurio ricordato non esiste più (cancellato), si può scriverne uno nuovo.
+        const mine=readOwnWish();
+        if(rev===1&&mine&&!data.wishes.some(w=>w.id===mine)){rememberOwnWish('');setOwnId('');setRecent(r=>r===mine?'':r)}
         setWishes(prev=>prev.length===data.wishes.length&&prev.every((item,i)=>item.id===data.wishes[i].id)?prev:data.wishes);
       }catch{if(live&&dataRev.current===rev)setOffline(true)}
    };
@@ -81,9 +88,15 @@ function App(){
    const change=()=>setReduced(motion.matches);motion.addEventListener('change',change);
    return ()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',refresh);motion.removeEventListener('change',change)}
  },[]);
+ useEffect(()=>{
+   const n=wishes.length;
+   if(seen.current>=0){const m=crossedMilestone(seen.current,n);if(m)setParty(m)}
+   if(n>0||seen.current>=0)seen.current=Math.max(seen.current,n);
+ },[wishes]);
  const home=phase==='home',treeMode=phase==='tree';
  const still=paused||reduced;
  const modal=phase==='opening'||phase==='paper'||phase==='closing'||phase==='sending';
+ useEffect(()=>{if(party&&!modal)[1047,1319,1568,2093].forEach((f,i)=>chimes.ring(f,i*.16,.7))},[party,modal,chimes]);
  const leaving=phase==='closing'||phase==='sending';
  const showTree=treeMode||phase==='sending'||(fromTree&&modal);
  const transition=(p:Phase)=>{start.current=performance.now();setPhase(p)};
@@ -179,6 +192,7 @@ function App(){
   <div className="aurora" aria-hidden="true"/>
   <canvas className="weather" aria-hidden="true"/>
   <Paints/>
+  {party>0&&!modal&&<Celebration value={party} still={paused||reduced} done={()=>setParty(0)}/>}
   {!modal&&!still&&!browsing&&<Guests key={visit.id} start={visit.i} delay={welcome&&visit.id===0?2700:0} ring={()=>chimes.ring(1175,0,.65)}/>}
   <dialog className="library surprises" ref={gallery} aria-labelledby="gallery-title" onClose={()=>setBrowsing(false)}>
     <div className="list-head"><h2 id="gallery-title">Le sorprese di Natale</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
@@ -200,7 +214,8 @@ function App(){
     <p className="payoff" key={home?'intro':'away'} aria-label={verses.join(' ')}>
       {verses.map((line,i)=><span key={line} aria-hidden="true" style={{animationDelay:i*7+'s'}}>{line}</span>)}
     </p>
-    <button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>{ownId?'Rileggi il tuo augurio':'Accendi la tua luce'}</button>
+    {ownId?<button className="cta" onClick={goTree}><Icon name="pine" size={22}/>Trova la tua luce sull’albero</button>
+     :<button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>Accendi la tua luce</button>}
     <div className="signoff">Together, Bigger.</div>
    </section>
    <section className={welcome?'tree-view thankyou':'tree-view'} inert={!treeMode} aria-label="Albero tridimensionale degli auguri">
