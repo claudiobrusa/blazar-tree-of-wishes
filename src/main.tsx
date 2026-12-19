@@ -8,6 +8,7 @@ import { animateScene, duration, type Phase, type Snapshot } from './effects';
 import { enamels } from './jewel';
 import { forTree, getWishes, saveWish, type SharedWish } from './shared-wishes';
 import { Chimes } from './chimes';
+import { readOwnWish, rememberOwnWish } from './ownWish';
 import './parchment.css';
 import './christmas.css';
 
@@ -45,6 +46,7 @@ function App(){
  const gallery=useRef<HTMLDialogElement>(null);
  const [visit,setVisit]=useState({i:0,id:0});
  const [browsing,setBrowsing]=useState(false);
+ const [ownId,setOwnId]=useState(readOwnWish);
  const chimes=useMemo(()=>new Chimes(),[]);
  const formId=useRef(''),lastAttempt=useRef(''),start=useRef(0),origin=useRef<Snapshot['origin']>(undefined);
  const panel=useRef<HTMLDialogElement>(null),list=useRef<HTMLDialogElement>(null),nameField=useRef<HTMLInputElement>(null);
@@ -86,6 +88,8 @@ function App(){
  const transition=(p:Phase)=>{start.current=performance.now();setPhase(p)};
  function open(wish?:SharedWish){
    if(modal||inflight.current)return;
+   // Un solo augurio a persona: dopo l’invio la pergamena si riapre solo in lettura.
+   if(!wish&&ownId){wish=own;if(!wish)return}
    list.current?.close();setFromTree(treeMode);
    origin.current=treeMode&&wish?(tree.current??fallbackTree).position(wish.id):undefined;
    setActive(wish);setError('');setColor(wish?.color??'cyan');
@@ -150,7 +154,7 @@ function App(){
    if(start.current>0&&home)homeTitle.current?.focus({preventScroll:true});
  },[phase]);
  async function submit(e:FormEvent<HTMLFormElement>){
-   e.preventDefault();if(inflight.current||phase!=='paper')return;
+   e.preventDefault();if(inflight.current||phase!=='paper'||ownId)return;
    if(!name.trim()||!message.trim()){setError('Aggiungi il tuo nome e un pensiero.');return}
    const form=new FormData(e.currentTarget),attempt=JSON.stringify([name.trim(),message.trim(),color]);
    if(lastAttempt.current&&lastAttempt.current!==attempt)formId.current=crypto.randomUUID();
@@ -159,6 +163,7 @@ function App(){
      const {wish}=await saveWish({id:formId.current,name:name.trim(),message:message.trim(),color,consent:form.has('consent'),website:String(form.get('website')||'')});
      dataRev.current++;setOffline(false);
      setWishes(prev=>[...prev.filter(w=>w.id!==wish.id),wish]);setRecent(wish.id);
+     rememberOwnWish(wish.id);setOwnId(wish.id);
      setArrived(false);transition('sending');chimes.ring(790,reduced||paused?0:.9,.8);
    }catch{setError('Salvataggio non riuscito. Il testo è ancora qui, riprova.')}
    finally{setSaving(false);inflight.current=false}
@@ -166,6 +171,7 @@ function App(){
  const choose=(key:Color)=>{setColor(key);chimes.ring(800+Object.keys(hues).indexOf(key)*104,0,.37)};
  const css={'--lacquer':enamels[color]} as CSSProperties;
  const welcome=(arrived||phase==='sending')&&recent?wishes.find(w=>w.id===recent):undefined;
+ const own=ownId?wishes.find(w=>w.id===ownId):undefined;
  const treeCount=combined.length;
  return <div ref={stage} className={'experience '+(showTree?'with-tree ':'')+(fromTree?'from-tree ':'')+(paused||reduced?'paused ':'')+(modal?'is-focus':'')} data-scene={phase} style={css}>
   <div className="landscape" aria-hidden="true"/><div className="shade" aria-hidden="true"/>
@@ -193,7 +199,7 @@ function App(){
     <p className="payoff" key={home?'intro':'away'} aria-label={verses.join(' ')}>
       {verses.map((line,i)=><span key={line} aria-hidden="true" style={{animationDelay:i*7+'s'}}>{line}</span>)}
     </p>
-    <button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>Accendi la tua luce</button>
+    <button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>{ownId?'Rileggi il tuo augurio':'Accendi la tua luce'}</button>
     <div className="signoff">Together, Bigger.</div>
    </section>
    <section className={welcome?'tree-view thankyou':'tree-view'} inert={!treeMode} aria-label="Albero tridimensionale degli auguri">
@@ -208,9 +214,9 @@ function App(){
          </div>:<p>{is3d?'Ruota l’albero e tocca una pallina per leggere il suo augurio.':'Scegli una pallina o apri la raccolta degli auguri.'}</p>}
        </div>
        <div className="tree-actions">
-         <button className="cta" onClick={()=>open()}><Icon name="feather"/>{welcome?'Scrivi un altro augurio':'Accendi la tua luce'}</button>
+         {!welcome&&!ownId&&<button className="cta" onClick={()=>open()}><Icon name="feather"/>Accendi la tua luce</button>}
          <button className="collection" onClick={()=>list.current?.showModal()}><Icon name="book" size={18}/>Tutti gli auguri ({treeCount})</button>
-         {welcome&&<button className="reread" onClick={()=>open(welcome)}>Rileggi il tuo augurio</button>}
+         {(welcome??own)&&<button className="reread" onClick={()=>open(welcome??own)}>Rileggi il tuo augurio</button>}
        </div>
      </div>
      <div className="fir">
@@ -249,7 +255,7 @@ function App(){
           <h2 id="scroll-title">Il tuo augurio</h2>
           <form onSubmit={submit}>
             <label>Il tuo nome<input name="name" ref={nameField} value={name} onChange={e=>setName(e.target.value)} maxLength={50} placeholder="Firma la pergamena" autoComplete="off" disabled={saving||leaving} required/></label>
-            <label>Il tuo messaggio<textarea name="message" rows={3} value={message} onChange={e=>setMessage(e.target.value)} maxLength={200} placeholder="Ti auguro..." disabled={saving||leaving} required/><small>{message.length}/200</small></label>
+            <label>Il tuo messaggio<textarea name="message" rows={3} value={message} onChange={e=>setMessage(e.target.value)} maxLength={200} placeholder="..." disabled={saving||leaving} required/><small>{message.length}/200</small></label>
             <fieldset disabled={saving||leaving}><legend>Colore della pallina · <span aria-live="polite">{hues[color]}</span></legend>
              <div className="swatches">{(Object.keys(hues) as Color[]).map(key=><button type="button" className="swatch" aria-label={hues[key]} title={hues[key]} aria-pressed={key===color} key={key} style={{'--hue':enamels[key]} as CSSProperties} onClick={()=>choose(key)} />)}</div>
             </fieldset>

@@ -37,9 +37,11 @@
  .thankyou .tree-actions{margin-top:clamp(12px,3vh,32px);gap:6px}
  .thankyou .tree-copy p{max-width:none;line-height:1.4;font-size:clamp(.94rem,min(1.38vw,2.4vh),1.25rem)}
  .thankyou .tree-copy p+p{margin-top:1.5vh}
- .thankyou .tree-copy p.from-us{font:400 clamp(1.28rem,min(2.1vw,3.6vh),2rem)/1.1 var(--hand)}
+ .thankyou .tree-copy p.from-us,.thankyou .tree-copy .greeting p{font:400 clamp(1.28rem,min(2.1vw,3.6vh),2rem)/1.1 var(--hand)}
 }
 .greeting .from-us{color:#ffdf9a}
+/* Frasi del ringraziamento: stesso corsivo della firma Blazar, in argento. */
+.thankyou .greeting p:not(.from-us){color:#dfe5ec;background:linear-gradient(180deg,#fbfcfd 0%,#c4ccd6 55%,#eef2f6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 5px #000a)}
 .thankyou .tree-title h2{overflow-wrap:anywhere;white-space:normal}
 .thankyou .tree-title h2 span{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:740px),(max-aspect-ratio:4/5){
@@ -53,7 +55,7 @@
  .thankyou .tree-title h2.long{font-size:min(6.8vw,3.8dvh)}
  .thankyou .tree-title p{font-size:clamp(.84rem,1.79dvh,1.15rem);line-height:1.32;max-width:none}
  .thankyou p+p{margin-top:.4dvh}
- .thankyou .tree-title .from-us{font:400 min(5.2vw,2.9dvh,1.65rem)/1.25 var(--hand);margin-top:.7dvh}
+ .thankyou .tree-title .from-us,.thankyou .tree-title .greeting p{font:400 min(5.2vw,2.9dvh,1.65rem)/1.25 var(--hand);margin-top:.7dvh}
  .thankyou .fir{position:relative;inset:auto;order:2;min-height:0;flex:1}
  .thankyou .tree-actions{position:static;order:3;margin-top:1.15dvh;gap:.2dvh}
  .thankyou .tree-actions .cta{min-height:42px}
@@ -65,7 +67,7 @@
  .intro .signoff{top:calc(76.5% + 46px);font-size:20px}
  .thankyou{padding-top:61px;padding-bottom:38px}
  .thankyou .tree-title p{font-size:.82rem}
- .thankyou .tree-title .from-us{font-size:1.02rem}
+ .thankyou .tree-title .from-us,.thankyou .tree-title .greeting p{font-size:1.02rem}
  .thankyou .tree-actions{margin-top:5px}
 }
 @media(max-height:535px) and (min-aspect-ratio:6/5){
@@ -81,7 +83,7 @@
  .thankyou .tree-title h2,.thankyou .tree-title h2.long{font-size:min(5.5vw,9vh);margin:4px 0 8px;line-height:1}
  .thankyou .tree-title h2 span{display:inline}
  .thankyou .tree-title p{font-size:.82rem}
- .thankyou .tree-title .from-us{font-size:1rem}
+ .thankyou .tree-title .from-us,.thankyou .tree-title .greeting p{font-size:1rem}
  .thankyou .tree-title .eyebrow,.thankyou .reread{display:none}
  .thankyou .tree-actions{margin:8px 0 0;gap:0;position:static}
  .thankyou .tree-actions .cta{min-height:34px}
