@@ -40,7 +40,7 @@ function App(){
  const [nomeDaMail] = useState(() => nomeInvitato(new URLSearchParams(location.search).getAll('nome')));
  const stage=useRef<HTMLDivElement>(null),treeHost=useRef<HTMLDivElement>(null),tree=useRef<TreeHandle|null>(null);
  const [phase,setPhase]=useState<Phase>('home');
- const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(false);
+ const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(true);
  const [wishes,setWishes]=useState<SharedWish[]>([]),[offline,setOffline]=useState(false);
  const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(readOwnWish),[arrived,setArrived]=useState(false);
  const [color,setColor]=useState<Color>('cyan'),[name,setName]=useState(''),[message,setMessage]=useState('');
@@ -54,6 +54,7 @@ function App(){
  const seen=useRef(-1);
  const [sparks,setSparks]=useState(()=>previewSparks(location.search));
  const chimes=useMemo(()=>new Chimes(),[]);
+ useEffect(()=>setAudio(chimes.enabled),[chimes]);
  const formId=useRef(''),lastAttempt=useRef(''),start=useRef(0),origin=useRef<Snapshot['origin']>(undefined);
  const panel=useRef<HTMLDialogElement>(null),list=useRef<HTMLDialogElement>(null),nameField=useRef<HTMLInputElement>(null);
  const homeTitle=useRef<HTMLHeadingElement>(null),treeTitle=useRef<HTMLHeadingElement>(null);
