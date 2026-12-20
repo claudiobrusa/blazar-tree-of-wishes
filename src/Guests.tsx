@@ -1,4 +1,4 @@
-import {Blazy,Bug,Penguin,Snowman,Squirrel,Owl,Bear,Snow} from './Friends';
+import {Blazy,Gingerbread,Penguin,Snowman,Squirrel,Owl,Bear,Snow} from './Friends';
 import {useEffect,useState} from 'react';
 import './guests.css';
 
@@ -90,7 +90,7 @@ function Sleigh(){
 }
 const cast=[
  ['robot','Blazy','Aiuta Blazy a riaccendere le luci'],
- ['bug','Bug di Natale','Acchiappa il bug di Natale'],
+ ['ginger','Pan di zenzero','Fai ballare l’omino di pan di zenzero'],
  ['penguin','Pinguino','Fai scivolare il pinguino'],
  ['santa','Babbo Natale','Saluta Babbo Natale'],
  ['deer','Renna','Fai saltare la renna'],
@@ -118,7 +118,7 @@ function Actor({index,live=false,tapped=false}:{index:number;live?:boolean;tappe
  function draw(){
   switch(role){
    case 'robot':return <Blazy/>;
-   case 'bug':return <Bug/>;
+   case 'ginger':return <Gingerbread/>;
    case 'penguin':return <Penguin/>;
    case 'deer':return <Deer/>;
    case 'santa':return <Portrait elf={false}/>;
