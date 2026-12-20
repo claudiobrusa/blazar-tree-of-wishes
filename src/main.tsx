@@ -6,7 +6,8 @@ import type { Color } from './model';
 import { createTree, type TreeHandle } from './tree';
 import { animateScene, duration, type Phase, type Snapshot } from './effects';
 import { enamels } from './jewel';
-import { forTree, getWishes, saveWish, type SharedWish } from './shared-wishes';
+import { AlreadyWritten, forTree, getMine, getWishes, saveWish, type SharedWish } from './shared-wishes';
+import { takeInviteCode, withoutCode } from './inviteCode';
 import { Chimes } from './chimes';
 import { readOwnWish, rememberOwnWish } from './ownWish';
 import { Celebration, Fireworks } from './Celebration';
@@ -40,7 +41,7 @@ function App(){
  const [nomeDaMail] = useState(() => nomeInvitato(new URLSearchParams(location.search).getAll('nome')));
  const stage=useRef<HTMLDivElement>(null),treeHost=useRef<HTMLDivElement>(null),tree=useRef<TreeHandle|null>(null);
  const [phase,setPhase]=useState<Phase>('home');
- const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(false);
+ const [reduced,setReduced]=useState(motion.matches), [paused,setPaused]=useState(false),[audio,setAudio]=useState(true);
  const [wishes,setWishes]=useState<SharedWish[]>([]),[offline,setOffline]=useState(false);
  const [active,setActive]=useState<SharedWish>(),[recent,setRecent]=useState(readOwnWish),[arrived,setArrived]=useState(false);
  const [color,setColor]=useState<Color>('cyan'),[name,setName]=useState(''),[message,setMessage]=useState('');
@@ -50,10 +51,20 @@ function App(){
  const [visit,setVisit]=useState({i:0,id:0});
  const [browsing,setBrowsing]=useState(false);
  const [ownId,setOwnId]=useState(readOwnWish);
+ const [code]=useState(()=>takeInviteCode(location.search));
+ const [codesRequired,setCodesRequired]=useState(false);
+ useEffect(()=>{
+   if(new URLSearchParams(location.search).has('c'))history.replaceState(history.state,'',withoutCode(location.href));
+   if(!code)return;
+   let live=true;
+   getMine(code).then(({wish})=>{if(live&&wish){rememberOwnWish(wish.id);setOwnId(wish.id);setRecent(r=>r||wish.id)}}).catch(()=>{});
+   return()=>{live=false};
+ },[code]);
  const [party,setParty]=useState(()=>previewMilestone(location.search));
  const seen=useRef(-1);
  const [sparks,setSparks]=useState(()=>previewSparks(location.search));
  const chimes=useMemo(()=>new Chimes(),[]);
+ useEffect(()=>setAudio(chimes.enabled),[chimes]);
  const formId=useRef(''),lastAttempt=useRef(''),start=useRef(0),origin=useRef<Snapshot['origin']>(undefined);
  const panel=useRef<HTMLDialogElement>(null),list=useRef<HTMLDialogElement>(null),nameField=useRef<HTMLInputElement>(null);
  const homeTitle=useRef<HTMLHeadingElement>(null),treeTitle=useRef<HTMLHeadingElement>(null);
@@ -77,7 +88,7 @@ function App(){
       const rev=++dataRev.current;
       try{
         const data=await getWishes();if(!live||dataRev.current!==rev)return;
-        setOffline(false);
+        setOffline(false);setCodesRequired(Boolean(data.codes));
         // Se l’augurio ricordato non esiste più (cancellato), si può scriverne uno nuovo.
         const mine=readOwnWish();
         if(rev===1&&mine&&!data.wishes.some(w=>w.id===mine)){rememberOwnWish('');setOwnId('');setRecent(r=>r===mine?'':r)}
@@ -97,6 +108,8 @@ function App(){
  const home=phase==='home',treeMode=phase==='tree';
  const still=paused||reduced;
  const modal=phase==='opening'||phase==='paper'||phase==='closing'||phase==='sending';
+ // Senza il link personale della mail si può guardare l’albero ma non scrivere.
+ const locked=codesRequired&&!code&&!ownId;
  useEffect(()=>{if(party&&!modal)[1047,1319,1568,2093].forEach((f,i)=>chimes.ring(f,i*.16,.7))},[party,modal,chimes]);
  useEffect(()=>{if(sparks&&!modal)[1568,2093].forEach((f,i)=>chimes.ring(f,i*.3,.5))},[sparks,modal,chimes]);
  const leaving=phase==='closing'||phase==='sending';
@@ -106,6 +119,7 @@ function App(){
    if(modal||inflight.current)return;
    // Un solo augurio a persona: dopo l’invio la pergamena si riapre solo in lettura.
    if(!wish&&ownId){wish=own;if(!wish)return}
+   if(!wish&&locked)return;
    list.current?.close();setFromTree(treeMode);
    origin.current=treeMode&&wish?(tree.current??fallbackTree).position(wish.id):undefined;
    setActive(wish);setError('');setColor(wish?.color??'cyan');
@@ -176,12 +190,18 @@ function App(){
    if(lastAttempt.current&&lastAttempt.current!==attempt)formId.current=crypto.randomUUID();
    lastAttempt.current=attempt;setError('');inflight.current=true;setSaving(true);
    try{
-     const {wish}=await saveWish({id:formId.current,name:name.trim(),message:message.trim(),color,consent:form.has('consent'),website:String(form.get('website')||'')});
+     const {wish}=await saveWish({id:formId.current,name:name.trim(),message:message.trim(),color,consent:form.has('consent'),website:String(form.get('website')||''),code:code||undefined});
      dataRev.current++;setOffline(false);
      setWishes(prev=>[...prev.filter(w=>w.id!==wish.id),wish]);setRecent(wish.id);
      rememberOwnWish(wish.id);setOwnId(wish.id);
      setArrived(false);transition('sending');chimes.ring(790,reduced||paused?0:.9,.8);
-   }catch{setError('Salvataggio non riuscito. Il testo è ancora qui, riprova.')}
+   }catch(err){
+     if(err instanceof AlreadyWritten){
+       const mine=err.wish;
+       if(mine){setWishes(prev=>prev.some(w=>w.id===mine.id)?prev:[...prev,mine]);rememberOwnWish(mine.id);setOwnId(mine.id);setRecent(mine.id)}
+       setError('Con questo invito è già stato acceso un augurio: lo trovi sull’albero.');
+     }else setError('Salvataggio non riuscito. Il testo è ancora qui, riprova.')
+   }
    finally{setSaving(false);inflight.current=false}
  }
  const choose=(key:Color)=>{setColor(key);chimes.ring(800+Object.keys(hues).indexOf(key)*104,0,.37)};
@@ -198,13 +218,13 @@ function App(){
   {party>0&&!modal&&<Celebration value={party} still={paused||reduced} done={()=>setParty(0)}/>}
   {!modal&&!still&&!browsing&&<Guests key={visit.id} start={visit.i} delay={welcome&&visit.id===0?2700:0} ring={()=>chimes.ring(1175,0,.65)}/>}
   <dialog className="library surprises" ref={gallery} aria-labelledby="gallery-title" onClose={()=>setBrowsing(false)}>
-    <div className="list-head"><h2 id="gallery-title">Le sorprese di Natale</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
+    <div className="list-head"><h2 id="gallery-title">Gli amici dell’albero</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
     <Gallery choose={i=>{setVisit(v=>({i,id:v.id+1}));gallery.current?.close();chimes.ring(1046,0,.5)}}/>
   </dialog>
   <header className="header"><button className="brand" type="button" aria-label="Blazar Group, torna all’inizio" onClick={goHome}><img src="/assets/blazar-white.png" alt="Blazar Group"/></button>
     <nav aria-label="Controlli dell’esperienza">
       <button className="navlink" onClick={treeMode?goHome:goTree}><Icon name={treeMode?'orb':'pine'} size={19}/>{treeMode?'La pallina':<span>L’albero<span className="wide"> degli auguri</span></span>}</button>
-      {!still&&<button type="button" className="control surprises-open" title="Le sorprese di Natale" aria-label="Le sorprese di Natale" onClick={()=>{setBrowsing(true);gallery.current?.showModal()}}><Icon name="gift" size={20}/></button>}
+      {!still&&<button type="button" className="control surprises-open" title="Gli amici dell’albero" aria-label="Gli amici dell’albero" onClick={()=>{setBrowsing(true);gallery.current?.showModal()}}><Icon name="gift" size={20}/></button>}
       {!reduced&&<Control label={paused?'Riprendi animazioni':'Pausa animazioni'} icon={paused?'play':'pause'} click={()=>setPaused(v=>!v)}/>}
       {typeof AudioContext!=='undefined'&&<Control label={audio?'Disattiva suoni':'Attiva suoni'} icon={audio?'audio':'mute'} click={()=>setAudio(chimes.toggle())}/>}
     </nav>
@@ -218,6 +238,7 @@ function App(){
       {verses.map((line,i)=><span key={line} aria-hidden="true" style={{animationDelay:i*7+'s'}}>{line}</span>)}
     </p>
     {ownId?<button className="cta" onClick={goTree}><Icon name="pine" size={22}/>Trova la tua luce sull’albero</button>
+     :locked?<button className="cta" onClick={goTree}><Icon name="pine" size={22}/>Guarda l’albero degli auguri</button>
      :<button className="cta" onClick={()=>open()}><Icon name="feather" size={22}/>Accendi la tua luce</button>}
     <div className="signoff">Together, Bigger.</div>
    </section>
@@ -233,7 +254,8 @@ function App(){
          </div>:<p>{is3d?'Ruota l’albero e tocca una pallina per leggere il suo augurio.':'Scegli una pallina o apri la raccolta degli auguri.'}</p>}
        </div>
        <div className="tree-actions">
-         {!welcome&&!ownId&&<button className="cta" onClick={()=>open()}><Icon name="feather"/>Accendi la tua luce</button>}
+         {!welcome&&!ownId&&!locked&&<button className="cta" onClick={()=>open()}><Icon name="feather"/>Accendi la tua luce</button>}
+         {!welcome&&locked&&<p className="invite-note">Per accendere la tua luce usa il link personale che hai ricevuto via email.</p>}
          <button className="collection" onClick={()=>list.current?.showModal()}><Icon name="book" size={18}/>Tutti gli auguri<span className="count" aria-label={treeCount+' auguri'}>{treeCount}</span></button>
          {(welcome??own)&&<button className="reread" onClick={()=>open(welcome??own)}>Rileggi il tuo augurio</button>}
        </div>

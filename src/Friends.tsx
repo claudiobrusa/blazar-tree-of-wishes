@@ -145,3 +145,25 @@ export function Bear(){
  </>
 }
 
+export function Gingerbread(){
+ const icing='#fffaf0';
+ return <><Snow/><g className="ginger">
+  <g className="gingerLegs">
+   <path d="M50 96L40 128" stroke={fur} strokeWidth="19" strokeLinecap="round"/>
+   <path d="M80 96L90 128" stroke={fur} strokeWidth="19" strokeLinecap="round"/>
+   <path d="M34 124q6-5 12 0M84 124q6-5 12 0" stroke={icing} strokeWidth="3" fill="none" strokeLinecap="round"/>
+  </g>
+  <g className="gingerArmL"><path d="M44 72L17 60" stroke={fur} strokeWidth="17" strokeLinecap="round"/><path d="M15 53q-4 7 2 13" stroke={icing} strokeWidth="3" fill="none" strokeLinecap="round"/></g>
+  <g className="gingerArmR"><path d="M86 72L113 60" stroke={fur} strokeWidth="17" strokeLinecap="round"/><path d="M115 53q4 7-2 13" stroke={icing} strokeWidth="3" fill="none" strokeLinecap="round"/></g>
+  <ellipse cx="65" cy="84" rx="25" ry="27" fill={fur}/>
+  <circle cx="65" cy="76" r="4.5" fill={red}/><circle cx="65" cy="89" r="4.5" fill="url(#pine)"/><circle cx="65" cy="102" r="4.5" fill={red}/>
+  <g className="gingerHead">
+   <circle cx="65" cy="40" r="25" fill={fur}/>
+   <path d="M44 31q21-14 42 0" stroke={icing} strokeWidth="3" fill="none" strokeLinecap="round" strokeDasharray="4 5"/>
+   <g className="eyes"><Eye x={56} y={39} r={4}/><Eye x={74} y={39} r={4}/></g>
+   <ellipse cx="50" cy="49" rx="5" ry="3" fill="#ff8c8c" opacity=".7"/><ellipse cx="80" cy="49" rx="5" ry="3" fill="#ff8c8c" opacity=".7"/>
+   <path d="M55 51q10 9 20 0" stroke={icing} strokeWidth="3.4" fill="none" strokeLinecap="round"/>
+  </g>
+  <path d="M65 64L52 57V71ZM65 64L78 57V71Z" fill={red}/><circle cx="65" cy="64" r="4" fill={gold}/>
+ </g></>
+}

@@ -134,3 +134,15 @@
  .guest.sleigh,.with-tree .guest.sleigh{width:24dvh;bottom:8%}
 }
 
+/* Omino di pan di zenzero: entra ballando, al tocco fa una piroetta */
+.guest.ginger{animation:danceIn 8.4s ease-in-out both}
+@keyframes danceIn{0%{opacity:0;transform:translate(130%,0) rotate(12deg)}4%{opacity:1}6%{transform:translate(104%,-22%) rotate(-10deg)}12%{transform:translate(70%,0) rotate(10deg)}18%{transform:translate(36%,-22%) rotate(-10deg)}24%,82%{transform:none}88%{transform:translate(40%,-20%) rotate(10deg)}96%{opacity:1}100%{opacity:0;transform:translate(130%,0) rotate(-12deg)}}
+.guest .ginger{transform-origin:65px 128px;animation:boogie .62s ease-in-out infinite alternate}
+@keyframes boogie{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-4px)}}
+.guest .gingerArmL{transform-origin:44px 72px;animation:waveL .62s ease-in-out infinite alternate}
+.guest .gingerArmR{transform-origin:86px 72px;animation:waveR .62s ease-in-out infinite alternate}
+@keyframes waveL{from{transform:rotate(-28deg)}to{transform:rotate(22deg)}}
+@keyframes waveR{from{transform:rotate(-22deg)}to{transform:rotate(28deg)}}
+.guest .gingerHead{transform-origin:65px 62px;animation:nod .62s ease-in-out infinite alternate}
+.ginger .tickled{animation:pirouette 1.1s both;transform-origin:center bottom}
+@keyframes pirouette{30%{transform:translateY(-30%) scale(1.08)}60%{transform:translateY(-30%) rotateY(360deg)}100%{transform:none}}

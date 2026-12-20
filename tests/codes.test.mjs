@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {api, makeCode, validCode} from '../worker/api.mjs';
+const db=new DatabaseSync(':memory:');
+for(const f of ['0000_wishes_test.sql','0001_wishes.sql','0002_wish_codes.sql'])db.exec(readFileSync(new URL('../drizzle/'+f,import.meta.url),'utf8'));
+const env={WISH_CODE_SECRET:'segreto-di-prova',DB:{prepare(sql){const stmt=db.prepare(sql);return {all:async()=>({results:stmt.all()}),bind(...p){return {run:async()=>({meta:{changes:Number(stmt.run(...p).changes)}}),first:async()=>stmt.get(...p)??null}},first:async()=>stmt.get()??null}}}};
+const post=b=>api(new Request('https://t.example/api/wishes',{method:'POST',headers:{'content-type':'application/json',origin:'https://t.example'},body:JSON.stringify(b)}),env);
+const wish=(code,extra={})=>({id:crypto.randomUUID(),name:'Anna',message:'Auguri',color:'gold',consent:true,code,...extra});
+test('i codici firmati sono validi, quelli inventati no',async()=>{
+  const c=await makeCode(env.WISH_CODE_SECRET);
+  assert.match(c,/^[A-Z2-7]{14}$/);
+  assert.equal(await validCode(env.WISH_CODE_SECRET,c),true);
+  assert.equal(await validCode(env.WISH_CODE_SECRET,c.slice(0,13)+(c[13]==='A'?'B':'A')),false);
+  assert.equal(await validCode('altro',c),false);
+});
+test('un solo augurio per codice, da qualunque dispositivo',async()=>{
+  const c=await makeCode(env.WISH_CODE_SECRET);
+  assert.equal((await post(wish(undefined))).status,403);
+  assert.equal((await post(wish('AAAAAAAAAAAAAA'))).status,403);
+  const first=wish(c);
+  assert.equal((await post(first)).status,201);
+  assert.equal((await post(first)).status,201);
+  const second=await post(wish(c,{message:'Ancora'}));
+  assert.equal(second.status,409);
+  const body=await second.json();assert.equal(body.error,'already');assert.equal(body.wish.id,first.id);
+  const mine=await (await api(new Request('https://t.example/api/mine?c='+c),env)).json();
+  assert.equal(mine.wish.id,first.id);
+  const fresh=await makeCode(env.WISH_CODE_SECRET);
+  assert.equal((await (await api(new Request('https://t.example/api/mine?c='+fresh),env)).json()).wish,null);
+  const list=await (await api(new Request('https://t.example/api/wishes'),env)).json();
+  assert.equal(list.codes,true);assert.equal(list.count,1);
+});
