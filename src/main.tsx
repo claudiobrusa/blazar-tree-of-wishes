@@ -199,13 +199,13 @@ function App(){
   {party>0&&!modal&&<Celebration value={party} still={paused||reduced} done={()=>setParty(0)}/>}
   {!modal&&!still&&!browsing&&<Guests key={visit.id} start={visit.i} delay={welcome&&visit.id===0?2700:0} ring={()=>chimes.ring(1175,0,.65)}/>}
   <dialog className="library surprises" ref={gallery} aria-labelledby="gallery-title" onClose={()=>setBrowsing(false)}>
-    <div className="list-head"><h2 id="gallery-title">Le sorprese di Natale</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
+    <div className="list-head"><h2 id="gallery-title">Gli amici dell’albero</h2><Control icon="close" label="Chiudi" click={()=>gallery.current?.close()}/></div>
     <Gallery choose={i=>{setVisit(v=>({i,id:v.id+1}));gallery.current?.close();chimes.ring(1046,0,.5)}}/>
   </dialog>
   <header className="header"><button className="brand" type="button" aria-label="Blazar Group, torna all’inizio" onClick={goHome}><img src="/assets/blazar-white.png" alt="Blazar Group"/></button>
     <nav aria-label="Controlli dell’esperienza">
       <button className="navlink" onClick={treeMode?goHome:goTree}><Icon name={treeMode?'orb':'pine'} size={19}/>{treeMode?'La pallina':<span>L’albero<span className="wide"> degli auguri</span></span>}</button>
-      {!still&&<button type="button" className="control surprises-open" title="Le sorprese di Natale" aria-label="Le sorprese di Natale" onClick={()=>{setBrowsing(true);gallery.current?.showModal()}}><Icon name="gift" size={20}/></button>}
+      {!still&&<button type="button" className="control surprises-open" title="Gli amici dell’albero" aria-label="Gli amici dell’albero" onClick={()=>{setBrowsing(true);gallery.current?.showModal()}}><Icon name="gift" size={20}/></button>}
       {!reduced&&<Control label={paused?'Riprendi animazioni':'Pausa animazioni'} icon={paused?'play':'pause'} click={()=>setPaused(v=>!v)}/>}
       {typeof AudioContext!=='undefined'&&<Control label={audio?'Disattiva suoni':'Attiva suoni'} icon={audio?'audio':'mute'} click={()=>setAudio(chimes.toggle())}/>}
     </nav>
