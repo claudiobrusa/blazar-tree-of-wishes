@@ -1,3 +1,4 @@
+import { edition } from './edition';
 import { useEffect, useMemo, type CSSProperties } from 'react';
 import './celebration.css';
 
@@ -26,7 +27,7 @@ export function Celebration({value,still,done}:{value:number;still:boolean;done:
       <div className="party-number">{value}</div>
       <div className="party-title">auguri accesi sull’albero</div>
       <p className="party-line">Una luce alla volta, insieme abbiamo fatto qualcosa di grande.</p>
-      <p className="party-sign">Grazie a tutti, da tutta Blazar.</p>
+      <p className="party-sign">{edition.partySign}</p>
       <button type="button" className="party-close" onClick={done}>Continua</button>
     </div>
   </div>;

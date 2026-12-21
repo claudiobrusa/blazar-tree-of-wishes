@@ -12,6 +12,8 @@ import { Chimes } from './chimes';
 import { readOwnWish, rememberOwnWish } from './ownWish';
 import { Celebration, Fireworks } from './Celebration';
 import { crossedMilestone, previewMilestone, previewSparks, SPARK } from './milestone';
+import { edition } from './edition';
+document.title=edition.title;
 import './parchment.css';
 import './christmas.css';
 import './polish.css';
@@ -232,7 +234,7 @@ function App(){
   <main>
    <div className="anchor" aria-hidden="true"/>
    <section className="intro" aria-label="Blazar Tree of Wishes" inert={!home}>
-    <div className="eyebrow">Blazar Group · Christmas 2026</div>
+    <div className="eyebrow">{edition.eyebrow}</div>
     <h1 ref={homeTitle} tabIndex={-1}>Tree of <span>Wishes</span></h1>
     <p className="payoff" key={home?'intro':'away'} aria-label={verses.join(' ')}>
       {verses.map((line,i)=><span key={line} aria-hidden="true" style={{animationDelay:i*7+'s'}}>{line}</span>)}
@@ -245,17 +247,17 @@ function App(){
    <section className={welcome?'tree-view thankyou':'tree-view'} inert={!treeMode} aria-label="Albero tridimensionale degli auguri">
      <div className="tree-copy">
        <div className="tree-title">
-         <div className="eyebrow">Natale 2026</div>
+         <div className="eyebrow">{edition.treeEyebrow}</div>
          <h2 tabIndex={-1} ref={treeTitle} className={welcome&&welcome.name.length>14?'long':''}>{welcome?<>Grazie, <span>{welcome.name}!</span></>:<>L’albero <span>degli auguri</span></>}</h2>
          {welcome?<div className="greeting">
            <p>Il tuo augurio ha acceso una nuova luce.</p>
            <p>È così che si costruisce qualcosa di grande.<br/>Una persona alla volta. Insieme.</p>
-           <p className="from-us">Buon Natale e felice 2027 da tutta Blazar.</p>
+           <p className="from-us">{edition.fromUs}</p>
          </div>:<p>{is3d?'Ruota l’albero e tocca una pallina per leggere il suo augurio.':'Scegli una pallina o apri la raccolta degli auguri.'}</p>}
        </div>
        <div className="tree-actions">
          {!welcome&&!ownId&&!locked&&<button className="cta" onClick={()=>open()}><Icon name="feather"/>Accendi la tua luce</button>}
-         {!welcome&&locked&&<p className="invite-note">Per accendere la tua luce usa il link personale che hai ricevuto via email.</p>}
+         {!welcome&&locked&&<p className="invite-note">{edition.inviteNote}</p>}
          <button className="collection" onClick={()=>list.current?.showModal()}><Icon name="book" size={18}/>Tutti gli auguri<span className="count" aria-label={treeCount+' auguri'}>{treeCount}</span></button>
          {(welcome??own)&&<button className="reread" onClick={()=>open(welcome??own)}>Rileggi il tuo augurio</button>}
        </div>

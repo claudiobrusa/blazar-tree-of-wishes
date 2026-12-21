@@ -4,9 +4,9 @@ const json=(payload,status=200)=>new Response(JSON.stringify(payload),{status,he
 const allWishes = 'SELECT id,name,message,color,created_at FROM wishes_test UNION ALL SELECT id,name,message,color,created_at FROM wishes';
 // Avviso WhatsApp (Evolution API) ogni 10 auguri. Indirizzo, linea e numero arrivano dalla configurazione del Worker,
 // la chiave è un segreto (EVOLUTION_API_KEY): nulla di tutto questo sta nel repository.
-export function milestoneText(total){return total>0&&total%10===0?`🎄 L'albero degli auguri ha raggiunto ${total} auguri! https://wishtree.blazar.group`:''}
+export function milestoneText(total,site='https://wishtree.blazar.group',label="L'albero degli auguri"){return total>0&&total%10===0?`🎄 ${label} ha raggiunto ${total} auguri! ${site}`:''}
 export async function notifyMilestone(env,total,send=fetch){
-  const text=milestoneText(total);
+  const text=milestoneText(total,env.SITE_URL||undefined,env.SITE_LABEL||undefined);
   if(!text||!env.EVOLUTION_URL||!env.EVOLUTION_API_KEY||!env.EVOLUTION_INSTANCE||!env.NOTIFY_NUMBER)return false;
   const res=await send(`${String(env.EVOLUTION_URL).replace(/\/+$/,'')}/message/sendText/${encodeURIComponent(env.EVOLUTION_INSTANCE)}`,
     {method:'POST',headers:{'content-type':'application/json',apikey:env.EVOLUTION_API_KEY},body:JSON.stringify({number:env.NOTIFY_NUMBER,text})});
@@ -37,7 +37,7 @@ export async function api(request, env, ctx) {
   // Prova dell'avviso: attiva solo mentre esiste il segreto temporaneo NOTIFY_TEST_TOKEN.
   if(url.pathname==='/api/notify-test'){
     if(request.method!=='POST'||!env.NOTIFY_TEST_TOKEN||request.headers.get('x-test-token')!==env.NOTIFY_TEST_TOKEN)return json({error:'not_found'},404);
-    const ok=await notifyMilestone(env,10,(u,o)=>fetch(u,{...o,body:JSON.stringify({number:env.NOTIFY_NUMBER,text:"🎄 Prova: da ora riceverai un messaggio ogni 10 auguri sull'albero. https://wishtree.blazar.group"})}));
+    const ok=await notifyMilestone(env,10,(u,o)=>fetch(u,{...o,body:JSON.stringify({number:env.NOTIFY_NUMBER,text:`🎄 Prova: da ora riceverai un messaggio ogni 10 auguri sull'albero. ${env.SITE_URL||'https://wishtree.blazar.group'}`})}));
     return json({sent:ok},ok?200:502);
   }
   if(url.pathname !== '/api/wishes' && url.pathname !== '/api/mine') return json({error:'not_found'},404);
